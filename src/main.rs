@@ -403,6 +403,11 @@ enum Cmd {
         #[command(subcommand)]
         cmd: MailCmd,
     },
+    /// Kiểm bản mới trên GitHub Releases (không tự tải, không tự cài)
+    Update {
+        #[command(subcommand)]
+        cmd: UpdateCmd,
+    },
     /// Giọng nói: xem trạng thái, cài, chọn giọng, thử
     Voice {
         #[command(subcommand)]
@@ -918,6 +923,12 @@ enum MailCmd {
     /// (phiên dev) gọi 1 lệnh thử trong khung Gmail — chỉ chạy khi DCB bật DCB_MAIL_DEV=1
     #[command(hide = true)]
     Dev { op: String, #[arg(default_value = "")] arg: String },
+}
+
+#[derive(Subcommand)]
+enum UpdateCmd {
+    /// Hỏi GitHub ngay và in kết quả
+    Check,
 }
 
 #[derive(Subcommand)]
@@ -1478,6 +1489,26 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        Cmd::Update { cmd: UpdateCmd::Check } => {
+            let cfg = config::Config::load()?;
+            println!("Đang chạy: v{} · repo: {}{}", agentbot::update::current(), cfg.update_repo, if cfg.update_check { "" } else { " (tự kiểm đang TẮT: update_check = false)" });
+            match rt()?.block_on(agentbot::update::check_now(&cfg)) {
+                Ok(Some(r)) => {
+                    println!("CÓ BẢN MỚI: {} ({}{})", r.tag, r.name, if r.published.is_empty() { String::new() } else { format!(", {}", r.published) });
+                    println!("Trang phát hành: {}", r.url);
+                    if !r.notes.is_empty() {
+                        println!("\n{}", r.notes);
+                    }
+                    println!("\nCập nhật: git pull rồi build lại (README, mục \"Cập nhật\").");
+                }
+                Ok(None) => {
+                    let st = agentbot::update::load();
+                    println!("Đã là bản mới nhất (bản phát hành mới nhất: {}).", st.latest.map(|r| r.tag).unwrap_or_else(|| "?".into()));
+                }
+                Err(e) => println!("Chưa kiểm được: {e}"),
+            }
+            Ok(())
+        }
         Cmd::Voice { cmd } => {
             let mut cfg = config::Config::load()?;
             match cmd {
@@ -1852,6 +1883,12 @@ fn main() -> Result<()> {
                         "alarm_max_minutes" => cfg.alarm_max_minutes = value.parse::<u64>()?.clamp(1, 24 * 60),
                         "typing" => cfg.typing = matches!(value.as_str(), "on" | "true" | "1"),
                         "hud_rgb" => cfg.hud_rgb = matches!(value.as_str(), "on" | "true" | "1"),
+                        "update_check" => cfg.update_check = matches!(value.as_str(), "on" | "true" | "1"),
+                        "update_notify_zalo" => cfg.update_notify_zalo = matches!(value.as_str(), "on" | "true" | "1"),
+                        "update_repo" => {
+                            anyhow::ensure!(agentbot::update::valid_repo(value.trim()), "update_repo: dạng chủ/tên-repo, vd s4jntz/Tro-Ly-Zalo-Multi-CLI");
+                            cfg.update_repo = value.trim().to_string();
+                        }
                         "sentry_voice" => cfg.sentry_voice = matches!(value.as_str(), "on" | "true" | "1"),
                         "ezviz_dual" => cfg.ezviz_dual = value.trim().to_string(),
                         "group_swear_guard" => cfg.group_swear_guard = matches!(value.as_str(), "on" | "true" | "1"),

@@ -274,6 +274,10 @@ pub async fn start(dry_run: bool, kind: &str) -> Result<Arc<Shared>> {
     }
     // t061: Gemini chinh anh tu kiem tra moi sang
     tokio::spawn(crate::gemimage::daily());
+    // kiem ban moi tren GitHub (khong chay o che do thu / chup thu)
+    if !dry_run && !crate::gui::preview() {
+        tokio::spawn(crate::update::run(notify_owner));
+    }
     Ok(sh)
 }
 

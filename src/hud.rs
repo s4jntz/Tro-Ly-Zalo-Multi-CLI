@@ -156,6 +156,8 @@ fn hud_font(size: f32) -> FontId {
 thread_local! {
     /// Dang ve SO (dong ho, telemetry): dung font chu so deu chieu rong
     static NUM_FONT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Vi tri nhan "CO BAN MOI" vua ve o dai dau (de bat cu bam sau khi ve)
+    static UPD_CHIP: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
 }
 
 /// Ve (va do) chu bang font so: chu so deu chieu rong, so doi khong lam chu xe dich
@@ -224,6 +226,8 @@ pub struct HudData {
     pub weather: String,
     /// thanh pho trong config (rong = chua chon)
     pub weather_city: String,
+    /// ban moi tren GitHub anh chua an (None = dang moi nhat / tat kiem)
+    pub update: Option<crate::update::Release>,
     pub mail: MailInfo,
 }
 
@@ -396,6 +400,8 @@ pub enum HudPanel {
     Mail,
     /// o ra lenh: anh go lenh ngay tren HUD (kenh "hud"), tra loi hien tai cho
     Console,
+    /// ghi chu ban moi tren GitHub (bam nhan "CO BAN MOI" o dai dau)
+    Update,
 }
 
 /// Ket qua 1 khung hinh HUD
@@ -934,6 +940,7 @@ impl Hud {
             101 => HudPanel::Cmds,
             102 => HudPanel::Console,
             103 => HudPanel::Mail,
+            104 => HudPanel::Update,
             _ => HudPanel::Page(i),
         });
     }
@@ -1090,6 +1097,17 @@ impl Hud {
             return;
         }
         self.at = Some(Instant::now());
+        d.update = if crate::gui::preview() && std::env::var("DCB_PREVIEW_UPDATE").is_ok() {
+            Some(crate::update::Release {
+                tag: "v0.0.3".into(),
+                name: "v0.0.3".into(),
+                url: "https://github.com/".into(),
+                notes: "- Ví dụ ghi chú phát hành: sửa lỗi, thêm tính năng.\n- Cập nhật: git pull rồi build lại.".into(),
+                published: "2026-12-20".into(),
+            })
+        } else {
+            crate::update::for_hud(cfg)
+        };
         d.brain_ok = brain::available(cfg);
         let now = Local::now();
         let mut sc: Vec<(chrono::DateTime<Local>, String, bool)> = scheduler::list(cfg)
@@ -1973,12 +1991,40 @@ fn draw_clock(p: &egui::Painter, x: f32, top: f32, ax: egui::Align, ty: Ty, d: &
     }
     let date = format!("{}, {} THÁNG {}, {}", WEEKDAY[now.weekday().num_days_from_monday() as usize], now.day(), now.month(), now.year());
     let r2 = put_shrink(p, Pos2::new(x, cr.bottom() + ty.b * 0.2), a, &date, ty.b, c(230), ty.gap() * 1.5, max_w);
-    let r3 = put(p, Pos2::new(x, r2.bottom() + ty.b * 0.3), a, &format!("DCB · {}", d.host), ty.small(), c(170), ty.gap() * 1.5, max_w);
+    let r3 = host_line(p, Pos2::new(x, r2.bottom() + ty.b * 0.3), ax, ty, d, max_w);
     let wx_ph = crate::weather::placeholder(&d.weather_city);
     let wx = if d.weather.is_empty() { wx_ph.as_str() } else { d.weather.as_str() };
     let r4 = put_shrink(p, Pos2::new(x, r3.bottom() + ty.b * 0.35), a, wx, ty.small(), white(215), ty.gap() * 1.5, max_w);
     r4.bottom()
 }
+/// Dong "DCB · MAY"; co ban moi thi them nhan "CO BAN MOI vX" (vien am, nhip nhe) ngay sau, cung dong.
+/// Ca cum can theo `ax` quanh `pos.x`. Ghi vi tri nhan vao UPD_CHIP de bat cu bam.
+fn host_line(p: &egui::Painter, pos: Pos2, ax: egui::Align, ty: Ty, d: &HudData, max_w: f32) -> Rect {
+    let host = format!("DCB · {}", d.host);
+    let Some(u) = d.update.as_ref() else {
+        return put(p, pos, Align2([ax, egui::Align::Min]), &host, ty.small(), c(170), ty.gap() * 1.5, max_w);
+    };
+    let chip = format!("CÓ BẢN MỚI {}", u.tag.to_uppercase());
+    let (padx, pady, sp) = (ty.b * 0.45, ty.b * 0.12, ty.b * 0.7);
+    let hw = text_w(p, &host, ty.small(), ty.gap() * 1.5).min(max_w * 0.45);
+    let cw = (text_w(p, &chip, ty.small(), ty.gap() * 1.5) + padx * 2.0).min(max_w - hw - sp).max(ty.b * 3.0);
+    let total = hw + sp + cw;
+    let x0 = match ax {
+        egui::Align::Min => pos.x,
+        egui::Align::Center => pos.x - total / 2.0,
+        egui::Align::Max => pos.x - total,
+    };
+    let hr = put(p, Pos2::new(x0, pos.y), Align2::LEFT_TOP, &host, ty.small(), c(170), ty.gap() * 1.5, hw);
+    let cr = Rect::from_min_max(Pos2::new(x0 + hw + sp, hr.top() - pady), Pos2::new(x0 + hw + sp + cw, hr.bottom() + pady));
+    let t = p.ctx().input(|i| i.time) as f32;
+    let a = 0.75 + 0.25 * (t * 2.6).sin();
+    p.rect_filled(cr, 2.0, Color32::from_rgba_unmultiplied(48, 30, 4, 200));
+    p.rect_stroke(cr, 2.0, Stroke::new(1.2, rgb(WARM, (235.0 * a) as u8)), egui::StrokeKind::Inside);
+    put_shrink(p, cr.center(), Align2::CENTER_CENTER, &chip, ty.small(), rgb(WARM, 245), ty.gap() * 1.5, cw - padx);
+    UPD_CHIP.with(|c| c.set(Some(cr)));
+    hr.union(cr)
+}
+
 /// Dai dau man ngang: trai = ngay/thoi tiet/may,
 /// giua = ten bot, phai = gio. Tra ve day dai; moi khung ben duoi bat dau cung 1 duong.
 fn draw_header_land(p: &egui::Painter, l: f32, rgt: f32, colw: f32, top: f32, ty: Ty, d: &HudData) -> f32 {
@@ -1988,7 +2034,7 @@ fn draw_header_land(p: &egui::Painter, l: f32, rgt: f32, colw: f32, top: f32, ty
     let wx_ph = crate::weather::placeholder(&d.weather_city);
     let wx = if d.weather.is_empty() { wx_ph.as_str() } else { d.weather.as_str() };
     let r2 = put_shrink(p, Pos2::new(l, r1.bottom() + ty.b * 0.35), Align2::LEFT_TOP, wx, ty.small(), white(215), ty.gap() * 1.5, colw);
-    let r3 = put(p, Pos2::new(l, r2.bottom() + ty.b * 0.3), Align2::LEFT_TOP, &format!("DCB · {}", d.host), ty.small(), c(170), ty.gap() * 1.5, colw);
+    let r3 = host_line(p, Pos2::new(l, r2.bottom() + ty.b * 0.3), egui::Align::Min, ty, d, colw);
     let hb = r3.bottom();
     let cr = with_num(|| put_shrink(p, Pos2::new(rgt, top), Align2::RIGHT_TOP, &format!("{:02}:{:02}", now.hour(), now.minute()), (hb - top) * 0.92, white(240), ty.b * 0.1, colw));
     if now.second() % 2 == 1 {
@@ -2886,6 +2932,7 @@ impl Hud {
                 HudPanel::Mail if WEB_FB_VIEW.load(std::sync::atomic::Ordering::Relaxed) => "MESSENGER".into(),
                 HudPanel::Mail => "GMAIL".into(),
                 HudPanel::Console => format!("RA LỆNH CHO {}", d.bot.to_uppercase()),
+                HudPanel::Update => d.update.as_ref().map(|r| format!("CÓ BẢN MỚI · {}", r.tag.to_uppercase())).unwrap_or_else(|| "CẬP NHẬT".into()),
             };
             self.last_work = Some(wr);
             const GROW: f64 = 0.16;
@@ -2929,6 +2976,7 @@ impl Hud {
             }
             hint = match panel {
                 HudPanel::Console => "GÕ LỆNH RỒI ENTER ĐỂ GỬI · SHIFT+ENTER XUỐNG DÒNG · ESC ĐỂ THU GỌN".into(),
+                HudPanel::Update => "GHI CHÚ BẢN MỚI · BOT KHÔNG TỰ TẢI, KHÔNG TỰ CÀI · ESC HOẶC ✕ ĐÓNG".into(),
                 HudPanel::Page(_) => format!("ĐANG MỞ «{title}» TRONG HUD · BẤM Ô KHÁC ĐỂ CHUYỂN · ESC HOẶC ✕ ĐÓNG ĐỂ VỀ BẢNG TỔNG QUAN"),
                 HudPanel::Mail if WEB_FB_VIEW.load(std::sync::atomic::Ordering::Relaxed) => "MESSENGER · ANH TỰ BẤM GỌI / NHẬN · BOT KHÔNG TỰ GỌI, KHÔNG TỰ NHẬN · ✕ ĐÓNG ĐỂ VỀ BẢNG TỔNG QUAN".into(),
                 HudPanel::Mail => "HỘP THƯ GMAIL · CHỌN THƯ ĐỂ ĐỌC · BẤM ✕ ĐÓNG ĐỂ VỀ BẢNG TỔNG QUAN".into(),
@@ -2939,6 +2987,12 @@ impl Hud {
         if let Some(i) = clicked {
             // bam o dang mo -> dong; o khac -> chuyen trang
             self.open = if sel == Some(i) { None } else { Some(HudPanel::Page(i)) };
+        }
+        // nhan "CO BAN MOI" o dai dau -> mo khung ghi chu
+        if let Some(r) = UPD_CHIP.with(|c| c.take()) {
+            if ui.interact(r, ui.scope_id().with("hud-update"), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text("Xem ghi chú bản mới").clicked() {
+                toggle = Some((HudPanel::Update, r));
+            }
         }
         if let Some((pn, rc)) = toggle {
             self.open = if self.open == Some(pn) { None } else { Some(pn) };
@@ -3328,6 +3382,36 @@ impl Hud {
         let (acc, txt, mute, warm) = (c(255), white(240), c(170), rgb(WARM, 240));
         match panel {
             HudPanel::Page(_) => None,
+            HudPanel::Update => {
+                let Some(r) = self.data.update.clone() else {
+                    ui.label(RichText::new(format!("Đang chạy bản mới nhất (v{}).", crate::update::current())).color(mute));
+                    return None;
+                };
+                ui.label(RichText::new(format!("{} · đang chạy v{}", r.name, crate::update::current())).strong().color(warm));
+                if !r.published.is_empty() {
+                    ui.label(RichText::new(format!("Phát hành ngày {}", r.published)).color(mute));
+                }
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button(RichText::new("MỞ TRANG PHÁT HÀNH").strong().color(acc)).on_hover_text(&r.url).clicked() && !crate::gui::preview() {
+                        ui.ctx().open_url(egui::OpenUrl::new_tab(&r.url));
+                    }
+                    if ui.button(RichText::new("ẨN THÔNG BÁO NÀY").strong()).on_hover_text("Không nhắc lại bản này nữa; bản sau vẫn báo").clicked() {
+                        if !crate::gui::preview() {
+                            crate::update::dismiss(&r.tag);
+                        }
+                        self.data.update = None;
+                        self.open = None;
+                    }
+                });
+                ui.add_space(4.0);
+                ui.label(RichText::new("Cập nhật: git pull rồi build lại theo README, mục \"Cập nhật\". Bot không tự tải, không tự cài.").color(mute));
+                ui.separator();
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    ui.label(RichText::new(if r.notes.is_empty() { "(bản này không có ghi chú)" } else { r.notes.as_str() }).color(txt));
+                });
+                None
+            }
             HudPanel::Tasks => {
                 let mut act: Option<(String, bool)> = None;
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {

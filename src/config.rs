@@ -131,6 +131,12 @@ pub struct Config {
     pub weather_units: String,
     /// Ngon ngu giong noi Gemini (Live + doc tin thoai), ma BCP-47, vd "vi-VN", "en-US"
     pub voice_language: String,
+    /// Kiem ban moi tren GitHub Releases luc khoi dong + moi 6 gio, bao tren HUD (khong tu tai / tu cai)
+    pub update_check: bool,
+    /// Repo de kiem ban moi, dang "chu/ten-repo"
+    pub update_repo: String,
+    /// Nhan Zalo cho chu bot 1 lan cho moi ban moi (mac dinh tat: HUD da bao)
+    pub update_notify_zalo: bool,
     /// Nguoi khac chui bot trong group (tag bot / tra loi tin bot): tha reaction gian + trich dan nhac an noi dang hoang
     pub group_swear_guard: bool,
     /// Cau dap nguoi la trong group: "ai" (Gemini viet theo dung cau ho noi) | "script" (cau soan san)
@@ -188,6 +194,9 @@ impl Default for Config {
             weather_lon: None,
             weather_units: "metric".into(),
             voice_language: "vi-VN".into(),
+            update_check: true,
+            update_repo: "s4jntz/Tro-Ly-Zalo-Multi-CLI".into(),
+            update_notify_zalo: false,
             voice_speed: default_voice_speed(),
             ack_react: "ok".into(),
             typing: true,
@@ -279,6 +288,8 @@ mod example_tests {
         assert!(c.weather_city.is_empty() && c.weather_lat.is_none());
         assert_eq!(c.weather_units, "metric");
         assert_eq!(c.voice_language, "vi-VN");
+        assert!(c.update_check && !c.update_notify_zalo);
+        assert!(crate::update::valid_repo(&c.update_repo));
         assert_eq!(c.rude_after_tags, 3);
     }
 }

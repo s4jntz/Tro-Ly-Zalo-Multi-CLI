@@ -448,6 +448,9 @@ struct App {
     wx_geo: Arc<std::sync::Mutex<Option<Result<crate::weather::Place, String>>>>,
     wx_busy: bool,
     wx_note: String,
+    /// ket qua bam "Kiem ngay" (o Cap nhat)
+    upd_res: Arc<std::sync::Mutex<Option<String>>>,
+    upd_busy: bool,
     /// cau hinh luc bat dau sua (so sanh de biet co thay doi chua luu)
     beh_base: Config,
     beh_dirty: bool,
@@ -607,6 +610,8 @@ impl App {
             wx_geo: Default::default(),
             wx_busy: false,
             wx_note: String::new(),
+            upd_res: Default::default(),
+            upd_busy: false,
             beh_base: cfg.clone(),
             beh_dirty: false,
             beh_msg: String::new(),
@@ -720,6 +725,8 @@ impl App {
         c.weather_lat = if c.weather_city.is_empty() { None } else { b.weather_lat };
         c.weather_lon = if c.weather_city.is_empty() { None } else { b.weather_lon };
         c.weather_units = if b.weather_units == "imperial" { "imperial".into() } else { "metric".into() };
+        c.update_check = b.update_check;
+        c.update_notify_zalo = b.update_notify_zalo;
         c.forward_dms = b.forward_dms;
         c.zalo_reminder = b.zalo_reminder;
         c.alarm_fast_secs = b.alarm_fast_secs.max(10);
@@ -3022,6 +3029,53 @@ impl App {
                         ui.label(RichText::new(&self.wx_note).color(mute_c()));
                     });
                 }
+            });
+            card(ui, "Cập nhật", |ui| {
+                if let Some(r) = self.upd_res.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                    self.upd_busy = false;
+                    paths::log_line("agentbot.log", &format!("kiểm bản mới: {r}"));
+                }
+                if self.upd_busy {
+                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
+                }
+                ui.label(RichText::new(format!("Đang chạy v{}. Bot hỏi GitHub ({}) lúc khởi động và mỗi 6 giờ; có bản mới thì HUD hiện nhãn \"CÓ BẢN MỚI\", bấm vào để xem ghi chú. Bot không tự tải, không tự cài: cập nhật bằng git pull rồi build lại (README, mục \"Cập nhật\").", crate::update::current(), b.update_repo)).color(mute_c()));
+                ui.checkbox(&mut b.update_check, "Kiểm bản mới trên GitHub");
+                ui.add_enabled(b.update_check, egui::Checkbox::new(&mut b.update_notify_zalo, "Nhắn Zalo cho anh 1 lần cho mỗi bản mới"));
+                let st = crate::update::load();
+                frow(ui, "Lần kiểm gần nhất", |ui| {
+                    let when = (st.checked_at > 0)
+                        .then(|| chrono::DateTime::from_timestamp(st.checked_at, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M %d/%m").to_string()))
+                        .flatten()
+                        .unwrap_or_else(|| "chưa kiểm".into());
+                    let what = if !st.error.is_empty() {
+                        format!("chưa kiểm được: {}", st.error)
+                    } else {
+                        match &st.latest {
+                            Some(r) if crate::update::is_newer(&r.tag, crate::update::current()) => format!("có bản mới {}", r.tag),
+                            Some(r) => format!("đang là bản mới nhất ({})", r.tag),
+                            None => String::new(),
+                        }
+                    };
+                    ui.label(if what.is_empty() { when } else { format!("{when} · {what}") });
+                });
+                frow(ui, "", |ui| {
+                    if ui.add_enabled(!self.upd_busy, egui::Button::new(if self.upd_busy { "Đang kiểm…" } else { "Kiểm ngay" })).clicked() {
+                        self.upd_busy = true;
+                        let slot = Arc::clone(&self.upd_res);
+                        let cfg = self.cfg.clone();
+                        std::thread::spawn(move || {
+                            let r = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+                                Ok(rt) => match rt.block_on(crate::update::check_now(&cfg)) {
+                                    Ok(Some(r)) => format!("có bản mới {}", r.tag),
+                                    Ok(None) => "đang là bản mới nhất".into(),
+                                    Err(e) => e,
+                                },
+                                Err(e) => e.to_string(),
+                            };
+                            *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+                        });
+                    }
+                });
             });
             card(ui, "Mạng xã hội", |ui| {
                 let cur = self.cfg.messenger_sync;

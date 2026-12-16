@@ -50,6 +50,13 @@ weather_units = "metric"
 # Ngon ngu giong noi Gemini (Live + doc tin thoai), ma BCP-47: "vi-VN", "en-US", ...
 voice_language = "vi-VN"
 
+# Kiem ban moi tren GitHub Releases luc khoi dong + moi 6 gio (khong dang nhap, khong gui du lieu cua ban).
+# Co ban moi: HUD hien nhan "CO BAN MOI". Bot KHONG tu tai, KHONG tu cai (xem README, muc "Cap nhat").
+update_check = true
+update_repo = "s4jntz/Tro-Ly-Zalo-Multi-CLI"
+# Nhan Zalo cho chu bot 1 lan cho moi ban moi
+update_notify_zalo = false
+
 # Nguoi la tag bot nhieu lan trong group: sau so lan nay bot dap bang 1 cau trong rude_replies
 rude_after_tags = 3
 rude_replies = [
