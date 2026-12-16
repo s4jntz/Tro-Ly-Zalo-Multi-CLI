@@ -1339,6 +1339,11 @@ impl eframe::App for App {
         if want_show {
             self.hide_frames = 0;
             set_want_visible(true);
+            // anh tu mo (khay / shortcut / DCB.exe) trong luc HUD con cho game toan man hinh thoat de tu mo lai:
+            // bo cho, mo HUD ngay. Khong thi cua so hien ra o trang thai khong-HUD, khong ve gi -> den xi (16/12 12:34).
+            if self.hud_restore.take().is_some() {
+                crate::daemon::log("HUD: anh tự mở trong lúc đang chờ game thoát → mở HUD ngay");
+            }
         }
         if self.hide_frames > 0 {
             self.hide_frames -= 1;

@@ -1,6 +1,6 @@
 [package]
 name = "agentbot"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2021"
 description = "Trợ Lý Zalo - Multi CLI: trợ lý cá nhân qua Zalo, điều phối các app / CLI agent đã đăng nhập sẵn"
 license = "MIT"

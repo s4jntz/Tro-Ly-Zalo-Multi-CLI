@@ -579,13 +579,20 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 
 ## Thay đổi
 
+### v0.0.3 (2026-12-16)
+
+- Kiểm bản mới trên GitHub Releases lúc khởi động và mỗi 6 giờ (chỉ đọc trang công khai, không đăng nhập, không gửi dữ liệu người dùng; lỗi mạng / giới hạn lượt gọi thì im lặng).
+- Có bản mới: HUD hiện nhãn **CÓ BẢN MỚI** cạnh tên máy; bấm vào xem ghi chú, mở trang Release hoặc ẩn thông báo của bản đó.
+- Cấu hình `update_check` (bật), `update_repo`, `update_notify_zalo` (tắt; bật thì nhắn Zalo chủ bot 1 lần mỗi bản). Ô **Cập nhật** trong Cài đặt bot → Hành vi bot, có nút **Kiểm ngay**. Lệnh `agentbot update check`.
+- Không tự tải, không tự cài: xem mục [Cập nhật](#cập-nhật). Phiên bản crate: 0.0.3.
+- Sửa lỗi (có từ v0.0.1, Windows): khởi động DCB lúc đang có game / app toàn màn hình thì HUD chờ game thoát mới mở lại; nếu trong lúc chờ người dùng tự mở DCB (khay, lối tắt) thì cửa sổ hiện ra đen xì, không vẽ gì. Giờ mở HUD ngay.
+
 ### v0.0.2 (2026-12-16)
 
 - Thời tiết trên HUD theo cấu hình: `weather_city`, `weather_lat`, `weather_lon`, `weather_units`. Tìm toạ độ theo tên thành phố bằng `agentbot config set weather_city "<tên>"` hoặc ô **Thời tiết trên HUD** (Cài đặt bot → Hành vi bot).
 - Mặc định không chọn thành phố: HUD ghi “chưa chọn thành phố” và không gọi mạng. Múi giờ thời tiết theo toạ độ; đơn vị °C/km/h hoặc °F/mph.
 - Ngôn ngữ giọng nói Gemini theo cấu hình `voice_language` (mặc định `vi-VN`).
 - Bỏ tên thành phố viết cứng khỏi mã nguồn. Phiên bản crate: 0.0.2.
-- Kiểm bản mới trên GitHub Releases lúc khởi động + mỗi 6 giờ; có bản mới thì HUD hiện nhãn **CÓ BẢN MỚI**, bấm xem ghi chú / mở trang Release / ẩn. Nhắn Zalo 1 lần mỗi bản là tuỳ chọn (`update_notify_zalo`). Lệnh `agentbot update check`. Không tự tải, không tự cài: xem mục [Cập nhật](#cập-nhật).
 - **Nâng cấp từ v0.0.1:** HUD không còn tự hiện thời tiết Hà Nội. Muốn giữ như cũ: `agentbot config set weather_city "Hà Nội"`.
 
 ### v0.0.1 (2026-12-16)
@@ -613,5 +620,5 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Setup: follow [Cài đặt từ đầu](#cài-đặt-từ-đầu-cho-người-và-cho-ai-agent) step by step. Steps marked 🛑 must be done by the human (passwords, codes, QR scans, tokens); an installing agent must stop and wait there.
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
 - v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
-- Update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
+- v0.0.3 update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
 - License: MIT (see [LICENSE](LICENSE)).

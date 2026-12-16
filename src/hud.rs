@@ -1098,9 +1098,11 @@ impl Hud {
         }
         self.at = Some(Instant::now());
         d.update = if crate::gui::preview() && std::env::var("DCB_PREVIEW_UPDATE").is_ok() {
+            let (a, b, c) = crate::update::parse_ver(crate::update::current()).unwrap_or_default();
+            let tag = format!("v{a}.{b}.{}", c + 1);
             Some(crate::update::Release {
-                tag: "v0.0.3".into(),
-                name: "v0.0.3".into(),
+                name: tag.clone(),
+                tag,
                 url: "https://github.com/".into(),
                 notes: "- Ví dụ ghi chú phát hành: sửa lỗi, thêm tính năng.\n- Cập nhật: git pull rồi build lại.".into(),
                 published: "2026-12-20".into(),
