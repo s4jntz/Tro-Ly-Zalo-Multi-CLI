@@ -579,7 +579,7 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 
 ## Thay đổi
 
-### v0.0.5 (chưa phát hành)
+### v0.0.5 (2026-12-16)
 
 - Khách tra cứu (người chủ bot cho phép hỏi bot để tra thông tin công khai trên mạng) giờ có thể **tag bot trong group** có mặt chủ bot. Bot trả lời ngay trong group, trích dẫn tin và tag người hỏi, giọng lễ phép.
 - Dùng đúng luồng như khi khách nhắn riêng: chỉ tìm web, không đụng công cụ trên máy, chặn câu hỏi về chủ bot / máy / tài khoản, dùng chung số lượt mỗi ngày, ghi `guest.log` và `security.log`. Khách được gửi file thì file tải từ web được gửi vào group.
@@ -638,6 +638,6 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
 - v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
 - v0.0.3 update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
-- v0.0.5 (unreleased) lets an allowed guest tag the bot in a group the owner is in; the bot answers in the group through the same web-search-only guest flow (shared daily quota, same blocks and logs). Switch: `guest_in_groups` (on by default). It also loads `WebView2Loader.dll` at run time (vendored `webview2-com-sys`), so a missing DLL no longer makes Windows show a "System Error" dialog; copy the DLL next to DCB.exe on every toolchain.
+- v0.0.5 lets an allowed guest tag the bot in a group the owner is in; the bot answers in the group through the same web-search-only guest flow (shared daily quota, same blocks and logs). Switch: `guest_in_groups` (on by default). It also loads `WebView2Loader.dll` at run time (vendored `webview2-com-sys`), so a missing DLL no longer makes Windows show a "System Error" dialog; copy the DLL next to DCB.exe on every toolchain.
 - v0.0.4 fixes two Windows HUD bugs: a maximized window no longer counts as a fullscreen game (the HUD now reopens after start), and opening DCB from the tray puts the HUD on the monitor it was last on, sized to that monitor.
 - License: MIT (see [LICENSE](LICENSE)).
