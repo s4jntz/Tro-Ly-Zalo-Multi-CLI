@@ -122,6 +122,15 @@ pub struct Config {
     pub telegram_owner_name: Option<String>,
     /// Giao dien app DCB: "system" | "light" | "dark"
     pub ui_theme: String,
+    /// Thoi tiet tren HUD: ten thanh pho hien thi. Trong = khong lay thoi tiet
+    pub weather_city: String,
+    /// Toa do thanh pho (tu dien khi tim theo ten: `config set weather_city <ten>` hoac nut Tim trong app)
+    pub weather_lat: Option<f64>,
+    pub weather_lon: Option<f64>,
+    /// "metric" (°C, km/h) | "imperial" (°F, mph)
+    pub weather_units: String,
+    /// Ngon ngu giong noi Gemini (Live + doc tin thoai), ma BCP-47, vd "vi-VN", "en-US"
+    pub voice_language: String,
     /// Nguoi khac chui bot trong group (tag bot / tra loi tin bot): tha reaction gian + trich dan nhac an noi dang hoang
     pub group_swear_guard: bool,
     /// Cau dap nguoi la trong group: "ai" (Gemini viet theo dung cau ho noi) | "script" (cau soan san)
@@ -174,6 +183,11 @@ impl Default for Config {
             voice_live_model: String::new(),
             voice_tts_model: String::new(),
             voice_live_search: false,
+            weather_city: String::new(),
+            weather_lat: None,
+            weather_lon: None,
+            weather_units: "metric".into(),
+            voice_language: "vi-VN".into(),
             voice_speed: default_voice_speed(),
             ack_react: "ok".into(),
             typing: true,
@@ -262,6 +276,9 @@ mod example_tests {
     fn config_example_parses() {
         let c: super::Config = toml::from_str(include_str!("../config.example.toml")).expect("config.example.toml sai định dạng");
         assert_eq!(c.primary, "claude-desktop");
+        assert!(c.weather_city.is_empty() && c.weather_lat.is_none());
+        assert_eq!(c.weather_units, "metric");
+        assert_eq!(c.voice_language, "vi-VN");
         assert_eq!(c.rude_after_tags, 3);
     }
 }

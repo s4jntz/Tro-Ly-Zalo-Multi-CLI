@@ -444,6 +444,10 @@ struct App {
     shown_title: String,
     /// ban sao cau hinh "Hanh vi" dang sua (luu bang nut)
     beh: Config,
+    /// tim toa do thanh pho thoi tiet (chay nen)
+    wx_geo: Arc<std::sync::Mutex<Option<Result<crate::weather::Place, String>>>>,
+    wx_busy: bool,
+    wx_note: String,
     /// cau hinh luc bat dau sua (so sanh de biet co thay doi chua luu)
     beh_base: Config,
     beh_dirty: bool,
@@ -600,6 +604,9 @@ impl App {
             show_req,
             phone: cfg.bot_phone.clone().unwrap_or_default(),
             beh: cfg.clone(),
+            wx_geo: Default::default(),
+            wx_busy: false,
+            wx_note: String::new(),
             beh_base: cfg.clone(),
             beh_dirty: false,
             beh_msg: String::new(),
@@ -705,6 +712,14 @@ impl App {
         c.ack_react = b.ack_react.clone();
         c.typing = b.typing;
         c.hud_rgb = b.hud_rgb;
+        let city = b.weather_city.trim().to_string();
+        if !city.is_empty() && (b.weather_lat.is_none() || b.weather_lon.is_none()) {
+            anyhow::bail!("bấm \"Tìm\" để lấy toạ độ cho thành phố \"{city}\" trước khi lưu");
+        }
+        c.weather_city = city;
+        c.weather_lat = if c.weather_city.is_empty() { None } else { b.weather_lat };
+        c.weather_lon = if c.weather_city.is_empty() { None } else { b.weather_lon };
+        c.weather_units = if b.weather_units == "imperial" { "imperial".into() } else { "metric".into() };
         c.forward_dms = b.forward_dms;
         c.zalo_reminder = b.zalo_reminder;
         c.alarm_fast_secs = b.alarm_fast_secs.max(10);
@@ -2947,6 +2962,66 @@ impl App {
             card(ui, "Màu HUD", |ui| {
                 ui.checkbox(&mut b.hud_rgb, "Lúc rảnh: màu HUD tự chuyển dần theo vòng RGB (chậm, không chớp)");
                 ui.label(RichText::new("Tắt thì lúc rảnh HUD giữ màu xanh. Khi đang làm việc HUD luôn đỏ, việc hệ thống (sao lưu…) luôn vàng — toàn bộ HUD đổi theo.").color(mute_c()).small());
+            });
+            card(ui, "Thời tiết trên HUD", |ui| {
+                if let Some(r) = self.wx_geo.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                    self.wx_busy = false;
+                    match r {
+                        Ok(p) => {
+                            self.wx_note = format!("✓ {}{} · {:.4}, {:.4}", p.name, if p.region.is_empty() { String::new() } else { format!(" ({})", p.region) }, p.lat, p.lon);
+                            b.weather_city = p.name;
+                            b.weather_lat = Some(p.lat);
+                            b.weather_lon = Some(p.lon);
+                        }
+                        Err(e) => self.wx_note = format!("Lỗi: {e}"),
+                    }
+                }
+                if self.wx_busy {
+                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
+                }
+                ui.label(RichText::new("Hiện ở góc trên HUD (Open-Meteo, miễn phí). Nhập tên thành phố rồi bấm Tìm để lấy toạ độ. Để trống thì HUD ghi \"chưa chọn thành phố\" và không lấy thời tiết.").color(mute_c()));
+                frow(ui, "Thành phố", |ui| {
+                    let bw = 64.0;
+                    let w = (ui.available_width() - 2.0 * (bw + ui.spacing().item_spacing.x)).max(120.0);
+                    if ui.add(egui::TextEdit::singleline(&mut b.weather_city).hint_text("vd Hà Nội, Đà Nẵng, Tokyo").desired_width(w)).changed() {
+                        b.weather_lat = None;
+                        b.weather_lon = None;
+                    }
+                    let can = !self.wx_busy && !b.weather_city.trim().is_empty();
+                    if ui.add_enabled(can, egui::Button::new(if self.wx_busy { "Đang tìm…" } else { "Tìm" }).min_size(egui::vec2(bw, 0.0))).clicked() {
+                        self.wx_busy = true;
+                        self.wx_note.clear();
+                        let slot = Arc::clone(&self.wx_geo);
+                        let name = b.weather_city.clone();
+                        std::thread::spawn(move || {
+                            let r = crate::weather::geocode(&name).map_err(|e| e.to_string());
+                            *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+                        });
+                    }
+                    if ui.add(egui::Button::new("Tắt").min_size(egui::vec2(bw, 0.0))).clicked() {
+                        b.weather_city.clear();
+                        b.weather_lat = None;
+                        b.weather_lon = None;
+                        self.wx_note.clear();
+                    }
+                });
+                frow(ui, "Toạ độ", |ui| {
+                    let t = match (b.weather_lat, b.weather_lon) {
+                        (Some(a), Some(o)) => format!("{a:.4}, {o:.4}"),
+                        _ if b.weather_city.trim().is_empty() => "—".to_string(),
+                        _ => "chưa có — bấm Tìm".to_string(),
+                    };
+                    ui.label(t);
+                });
+                frow(ui, "Đơn vị", |ui| {
+                    ui.radio_value(&mut b.weather_units, "metric".to_string(), "°C, km/h");
+                    ui.radio_value(&mut b.weather_units, "imperial".to_string(), "°F, mph");
+                });
+                if !self.wx_note.is_empty() {
+                    frow(ui, "", |ui| {
+                        ui.label(RichText::new(&self.wx_note).color(mute_c()));
+                    });
+                }
             });
             card(ui, "Mạng xã hội", |ui| {
                 let cur = self.cfg.messenger_sync;

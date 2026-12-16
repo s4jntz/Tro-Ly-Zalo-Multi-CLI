@@ -1583,7 +1583,7 @@ fn main() -> Result<()> {
                 VoiceCmd::LiveBench { n, parallel, hard } => {
                     const CAU: [&str; 10] = [
                         "Dạ, em đã đặt báo thức bảy giờ sáng mai và sẽ nhắn anh khi đến giờ ạ.",
-                        "Hôm nay Hà Nội mưa phùn, nhiệt độ khoảng mười chín độ, anh nhớ mang áo khoác.",
+                        "Hôm nay trời mưa phùn, nhiệt độ khoảng mười chín độ, anh nhớ mang áo khoác.",
                         "Em đã sao lưu brain lên Google Drive, chỉ giữ một bản mới nhất như anh dặn.",
                         "Chiều nay anh có cuộc họp lúc ba giờ, em sẽ nhắc trước mười lăm phút.",
                         "Ổ D còn trống khoảng hai trăm gigabyte, đủ để tải bộ cài anh cần.",
@@ -1808,6 +1808,42 @@ fn main() -> Result<()> {
                         "quick_model" => cfg.quick_model = value.clone(),
                         "agy_project" => cfg.agy_project = if matches!(value.as_str(), "none" | "off") { String::new() } else { value.trim().to_string() },
                         "bot_phone" => cfg.bot_phone = Some(value.clone()),
+                        "weather_city" => {
+                            if matches!(value.trim(), "" | "none" | "off") {
+                                cfg.weather_city.clear();
+                                cfg.weather_lat = None;
+                                cfg.weather_lon = None;
+                                println!("đã tắt thời tiết trên HUD");
+                            } else {
+                                let p = agentbot::weather::geocode(&value)?;
+                                println!("tìm thấy: {} ({}) — {:.4}, {:.4}", p.name, p.region, p.lat, p.lon);
+                                cfg.weather_city = p.name;
+                                cfg.weather_lat = Some(p.lat);
+                                cfg.weather_lon = Some(p.lon);
+                                match agentbot::weather::current_line(&cfg.weather_city, p.lat, p.lon, &cfg.weather_units) {
+                                    Some(l) => println!("thời tiết bây giờ: {l}"),
+                                    None => println!("(chưa lấy được thời tiết lúc này; HUD sẽ thử lại)"),
+                                }
+                            }
+                        }
+                        "weather_lat" => {
+                            let v: f64 = value.trim().parse()?;
+                            anyhow::ensure!((-90.0..=90.0).contains(&v), "vĩ độ phải trong -90..90");
+                            cfg.weather_lat = Some(v);
+                        }
+                        "weather_lon" => {
+                            let v: f64 = value.trim().parse()?;
+                            anyhow::ensure!((-180.0..=180.0).contains(&v), "kinh độ phải trong -180..180");
+                            cfg.weather_lon = Some(v);
+                        }
+                        "weather_units" => {
+                            anyhow::ensure!(matches!(value.as_str(), "metric" | "imperial"), "weather_units: metric | imperial");
+                            cfg.weather_units = value.clone();
+                        }
+                        "voice_language" => {
+                            anyhow::ensure!(value.len() >= 2 && value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'), "voice_language: mã ngôn ngữ, vd vi-VN, en-US");
+                            cfg.voice_language = value.clone();
+                        }
                         "rude_after_tags" => cfg.rude_after_tags = value.parse()?,
                         "ack_react" => cfg.ack_react = value.clone(),
                         "alarm_fast_secs" => cfg.alarm_fast_secs = value.parse::<u64>()?.max(30),

@@ -38,6 +38,18 @@ typing = true
 # Giao dien app DCB (Windows): "system" | "light" | "dark"
 ui_theme = "system"
 
+# Thoi tiet tren HUD (Open-Meteo, mien phi). Trong = HUD ghi "chua chon thanh pho", khong goi mang.
+# Dat bang lenh (tu tim toa do): agentbot config set weather_city "Da Nang"
+# hoac trong app: Cai dat bot -> Hanh vi bot -> Thoi tiet tren HUD.
+weather_city = ""
+# weather_lat = 16.0678
+# weather_lon = 108.2208
+# "metric" (°C, km/h) | "imperial" (°F, mph)
+weather_units = "metric"
+
+# Ngon ngu giong noi Gemini (Live + doc tin thoai), ma BCP-47: "vi-VN", "en-US", ...
+voice_language = "vi-VN"
+
 # Nguoi la tag bot nhieu lan trong group: sau so lan nay bot dap bang 1 cau trong rude_replies
 rude_after_tags = 3
 rude_replies = [

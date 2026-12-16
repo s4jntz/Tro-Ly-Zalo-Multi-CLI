@@ -850,7 +850,7 @@ pub fn live_setup(cfg: &Config, model: &str, voice: &str, p: LiveParts) -> serde
         "model": format!("models/{model}"),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } }, "languageCode": "vi-VN" }
+            "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } }, "languageCode": voice_lang(cfg) }
         }
     });
     if p.system {
@@ -1388,7 +1388,7 @@ Không chào, không thêm, không bớt, không sửa, không trả lời, khô
         "model": format!("models/{model}"),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } }, "languageCode": "vi-VN" }
+            "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } }, "languageCode": voice_lang(cfg) }
         },
         "systemInstruction": { "parts": [{ "text": sys }] },
         "outputAudioTranscription": {}
@@ -1508,7 +1508,7 @@ fn tts_once(cfg: &Config, text: &str, out: &std::path::Path, voice: Option<&str>
         _ => cfg.voice_name.trim().to_string(),
     };
     let cl = reqwest::blocking::Client::builder().timeout(Duration::from_secs(120)).build()?;
-    // vi-VN truoc; neu API khong nhan truong ngon ngu thi bo truong do (Gemini tu nhan tieng Viet)
+    // ngon ngu trong config truoc (mac dinh vi-VN); neu API khong nhan truong ngon ngu thi bo truong do (Gemini tu nhan tieng Viet)
     let mut tries = vec![true, false];
     if LANG_REJECTED.load(Ordering::Relaxed) {
         tries.remove(0);
@@ -1517,7 +1517,7 @@ fn tts_once(cfg: &Config, text: &str, out: &std::path::Path, voice: Option<&str>
     for with_lang in tries {
         let mut sc = serde_json::json!({ "voice": voice });
         if with_lang {
-            sc["language"] = "vi-VN".into();
+            sc["language"] = voice_lang(cfg).into();
         }
         let body = serde_json::json!({
             "model": model,
@@ -1585,6 +1585,12 @@ pub fn vi_voices() -> Result<Vec<String>> {
     Ok(out)
 }
 
+/// Ngon ngu giong noi trong config (mac dinh vi-VN)
+pub fn voice_lang(cfg: &Config) -> String {
+    let l = cfg.voice_language.trim();
+    if l.is_empty() { "vi-VN".to_string() } else { l.to_string() }
+}
+
 /// Doi tuong co ten giong + co chuoi ngon ngu bat dau bang "vi"
 fn collect_vi(v: &serde_json::Value, out: &mut Vec<String>) {
     match v {
@@ -1645,7 +1651,7 @@ mod tests {
             l.bot.push_str("Khoảng tám rưỡi anh ạ");
             l.flush();
             l.me.push_str("thời tiết thế nào");
-            vlog("→ giao_viec: xem thời tiết Hà Nội");
+            vlog("→ giao_viec: xem thời tiết");
         }
         assert!(!live_flag().exists(), "dong phien phai xoa co");
         let f = vlog_dir().join(format!("{}.log", chrono::Local::now().format("%Y-%m-%d")));

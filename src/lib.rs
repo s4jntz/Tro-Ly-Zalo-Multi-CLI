@@ -6,6 +6,7 @@ pub mod config;
 pub mod daemon;
 pub mod groups;
 pub mod os;
+pub mod weather;
 #[cfg(windows)]
 pub mod gui;
 #[cfg(windows)]

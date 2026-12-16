@@ -14,9 +14,9 @@ Bot không tự “nghĩ” và không tự đăng nhập AI nào. Nó dùng cá
 2. [Agent / CLI được hỗ trợ](#agent--cli-được-hỗ-trợ)
 3. [Kiến trúc](#kiến-trúc)
 4. [Cài đặt từ đầu (cho người và cho AI agent)](#cài-đặt-từ-đầu-cho-người-và-cho-ai-agent)
-5. [Lệnh trên Zalo](#lệnh-trên-zalo) · [Lệnh `agentbot`](#lệnh-agentbot)
+5. [Lệnh trên Zalo](#lệnh-trên-zalo) · [Lệnh `agentbot`](#lệnh-agentbot) · [Cấu hình theo vùng](#cấu-hình-theo-vùng)
 6. [An toàn](#an-toàn) · [Tính năng theo hệ điều hành](#tính-năng-theo-hệ-điều-hành)
-7. [Phát triển](#phát-triển) · [Giấy phép](#giấy-phép)
+7. [Phát triển](#phát-triển) · [Thay đổi](#thay-đổi) · [Giấy phép](#giấy-phép)
 
 ## Nó làm được gì
 
@@ -35,7 +35,7 @@ Bot không tự “nghĩ” và không tự đăng nhập AI nào. Nó dùng cá
 
 Ảnh chụp app DCB trên Windows, dùng **dữ liệu giả** (chủ bot “Nguyễn Văn An”, máy “DEMO-PC”).
 
-![HUD toàn màn hình: lịch, việc sắp tới, vòng trạng thái Primary và hội thoại giọng nói](docs/images/hud.png)
+![HUD toàn màn hình: thời tiết của thành phố đã chọn, trạng thái hệ thống, telemetry, vòng trạng thái Primary và các nút nhanh](docs/images/hud.png)
 
 <p>
   <img src="docs/images/overview-dark.png" width="49%" alt="Trang Tổng quan (giao diện tối): tình trạng Zalo, nick chính, Telegram, Primary, agent, brain và việc cần làm">
@@ -302,6 +302,8 @@ agentbot primary-setup
 
 **Kiểm tra:** thư mục brain có 5 file trên. Tuỳ chọn: hỏi người dùng rồi sửa `USER.md` (xưng hô, ổ đĩa, thói quen).
 
+Tuỳ chọn: hỏi người dùng thành phố muốn xem thời tiết trên HUD, rồi `agentbot config set weather_city "<tên thành phố>"` (xem [Cấu hình theo vùng](#cấu-hình-theo-vùng)).
+
 Các khoá cấu hình khác: xem `config.example.toml`, đặt bằng `agentbot config set <khoá> <giá trị>`. **Không** chép thẳng file ví dụ (đường dẫn trong đó là ví dụ Windows).
 
 ### Bước 7 — Zalo: đăng nhập nick bot, ghép nick chính
@@ -436,6 +438,29 @@ Xong thì agent báo người dùng: bước đã làm, bước bỏ qua (vd kh�
 - `agentbot telegram token|pair|status`: kênh dự phòng Telegram (token chỉ nhập tại máy).
 - `agentbot config show`, `agentbot config set <khoá> <giá trị>`.
 
+## Cấu hình theo vùng
+
+Không còn giá trị nào viết cứng theo một người hay một thành phố. Đặt bằng lệnh, hoặc trong app DCB: **Cài đặt bot → Hành vi bot**.
+
+![Ô Thời tiết trên HUD trong Cài đặt bot → Hành vi bot: nhập thành phố, bấm Tìm để lấy toạ độ, chọn đơn vị](docs/images/settings-weather-light.png)
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `weather_city` | trống | Thành phố xem thời tiết trên HUD. Trống: HUD ghi “chưa chọn thành phố”, không gọi mạng. |
+| `weather_lat`, `weather_lon` | trống | Toạ độ, tự điền khi đặt `weather_city` (tìm qua Open-Meteo). Đặt tay được nếu muốn. |
+| `weather_units` | `metric` | `metric` (°C, km/h) hoặc `imperial` (°F, mph). |
+| `voice_language` | `vi-VN` | Ngôn ngữ giọng nói Gemini (Live + đọc tin thoại), mã BCP-47 như `en-US`. |
+
+```bash
+agentbot config set weather_city "Đà Nẵng"    # in ra tên, vùng và toạ độ tìm được để kiểm lại
+agentbot config set weather_units imperial
+agentbot config set weather_city off          # tắt thời tiết
+agentbot config set voice_language en-US
+```
+
+- Giờ giấc, lịch hẹn, báo thức theo **múi giờ của hệ điều hành**. Thời tiết lấy múi giờ theo toạ độ.
+- Giao diện app, lời bot và brain mẫu hiện chỉ có **tiếng Việt**.
+
 ## An toàn
 
 - Chỉ nick chính đã ghép mới ra lệnh được. Tin trong inbox được ký HMAC; Primary chỉ làm theo tin `verified: true`.
@@ -512,6 +537,24 @@ xcrun notarytool submit agentbot.zip --apple-id <EMAIL> --team-id <TEAMID> --key
 
 Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `security.log`).
 
+## Thay đổi
+
+### v0.0.2 (2026-12-16)
+
+- Thời tiết trên HUD theo cấu hình: `weather_city`, `weather_lat`, `weather_lon`, `weather_units`. Tìm toạ độ theo tên thành phố bằng `agentbot config set weather_city "<tên>"` hoặc ô **Thời tiết trên HUD** (Cài đặt bot → Hành vi bot).
+- Mặc định không chọn thành phố: HUD ghi “chưa chọn thành phố” và không gọi mạng. Múi giờ thời tiết theo toạ độ; đơn vị °C/km/h hoặc °F/mph.
+- Ngôn ngữ giọng nói Gemini theo cấu hình `voice_language` (mặc định `vi-VN`).
+- Bỏ tên thành phố viết cứng khỏi mã nguồn. Phiên bản crate: 0.0.2.
+- **Nâng cấp từ v0.0.1:** HUD không còn tự hiện thời tiết Hà Nội. Muốn giữ như cũ: `agentbot config set weather_city "Hà Nội"`.
+
+### v0.0.1 (2026-12-16)
+
+- Bản công khai đầu tiên: Zalo cá nhân qua mã QR (chỉ nick chính ra lệnh), Telegram dự phòng.
+- Primary là agent người dùng chọn (Claude Desktop hoặc Antigravity); giao việc Antigravity qua `delegate`.
+- Brain Markdown dùng chung, hook chống quên khi compact.
+- App DCB cho Windows (HUD, khay hệ thống); lõi `agentbot` cho macOS (chưa kiểm trên Mac thật).
+- Lệnh `agentbot agents`, `agentbot primary-setup`; hướng dẫn cài đặt từ đầu trong README; ảnh minh hoạ; giấy phép MIT.
+
 ## Giấy phép
 
 **License: MIT**: xem [LICENSE](LICENSE). Mã và ý tưởng của bên thứ ba: xem [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
@@ -528,4 +571,5 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Windows has the full tray / HUD app (`DCB.exe`). On macOS the core CLI and daemon (`agentbot`) compile with portable fallbacks (Keychain, Trash, `df`, `afplay`) but **have not been tested on a real Mac yet**.
 - Setup: follow [Cài đặt từ đầu](#cài-đặt-từ-đầu-cho-người-và-cho-ai-agent) step by step. Steps marked 🛑 must be done by the human (passwords, codes, QR scans, tokens); an installing agent must stop and wait there.
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
+- v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
 - License: MIT (see [LICENSE](LICENSE)).

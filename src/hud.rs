@@ -222,6 +222,8 @@ pub struct HudData {
     pub procs: usize,
     /// "HÀ NỘI 24°C · CÓ MÂY · ẨM 78%" (rong = chua lay duoc)
     pub weather: String,
+    /// thanh pho trong config (rong = chua chon)
+    pub weather_city: String,
     pub mail: MailInfo,
 }
 
@@ -328,7 +330,7 @@ pub struct Hud {
     net_prev: Option<(Instant, u64, u64)>,
     /// gia tri thanh bar dang hien (chay dan toi so that)
     shown: [f32; 4],
-    weather: std::sync::Arc<std::sync::Mutex<(Option<Instant>, String)>>,
+    weather: std::sync::Arc<std::sync::Mutex<(Option<Instant>, String, String)>>,
     /// canh bao hologram: (chu, het luc)
     alert: Option<(String, f64)>,
     sec_seen: Option<std::time::SystemTime>,
@@ -533,44 +535,12 @@ fn human_rate(b: f32) -> String {
     }
 }
 
-/// Thoi tiet Ha Noi tu Open-Meteo (mien phi, khong can khoa), 15 phut/lan, chay nen
-fn fetch_weather(slot: std::sync::Arc<std::sync::Mutex<(Option<Instant>, String)>>) {
+/// Thoi tiet theo config (Open-Meteo), 15 phut/lan, chay nen. Chi ghi ket qua neu cau hinh chua doi trong luc lay.
+fn fetch_weather(slot: std::sync::Arc<std::sync::Mutex<(Option<Instant>, String, String)>>, key: String, city: String, lat: f64, lon: f64, units: String) {
     std::thread::spawn(move || {
-        let line = (|| -> Option<String> {
-            let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().ok()?;
-            let v: serde_json::Value = rt.block_on(async {
-                let c = reqwest::Client::builder().timeout(Duration::from_secs(15)).build().ok()?;
-                c.get("https://api.open-meteo.com/v1/forecast?latitude=21.03&longitude=105.85&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FBangkok")
-                    .send()
-                    .await
-                    .ok()?
-                    .json()
-                    .await
-                    .ok()
-            })?;
-            let cur = &v["current"];
-            let sky = match cur["weather_code"].as_i64()? {
-                0 => "TRỜI QUANG",
-                1 => "ÍT MÂY",
-                2 => "CÓ MÂY",
-                3 => "NHIỀU MÂY",
-                45 | 48 => "SƯƠNG MÙ",
-                51..=57 => "MƯA PHÙN",
-                61..=67 => "MƯA",
-                71..=77 => "TUYẾT",
-                80..=82 => "MƯA RÀO",
-                95..=99 => "DÔNG",
-                _ => "—",
-            };
-            Some(format!(
-                "HÀ NỘI {:.0}°C · {sky} · ẨM {:.0}% · GIÓ {:.0} KM/H",
-                cur["temperature_2m"].as_f64()?,
-                cur["relative_humidity_2m"].as_f64().unwrap_or(0.0),
-                cur["wind_speed_10m"].as_f64().unwrap_or(0.0)
-            ))
-        })();
-        if let Ok(mut s) = slot.lock() {
-            if let Some(l) = line {
+        let line = crate::weather::current_line(&city, lat, lon, &units);
+        if let (Ok(mut s), Some(l)) = (slot.lock(), line) {
+            if s.2 == key {
                 s.1 = l;
             }
         }
@@ -1160,13 +1130,21 @@ impl Hud {
         // thoi tiet: 15 phut/lan (lay lai sau 2 phut neu loi)
         {
             let mut w = self.weather.lock().unwrap();
-            let due = match w.0 {
+            let key = crate::weather::key(&cfg.weather_city, cfg.weather_lat, cfg.weather_lon, &cfg.weather_units);
+            if w.2 != key {
+                // doi thanh pho / don vi -> bo dong cu, lay lai ngay
+                *w = (None, String::new(), key.clone());
+            }
+            self.data.weather_city = cfg.weather_city.trim().to_string();
+            let coords = cfg.weather_lat.zip(cfg.weather_lon).filter(|_| !cfg.weather_city.trim().is_empty());
+            let due = coords.is_some() && match w.0 {
                 None => true,
                 Some(t) => t.elapsed() > Duration::from_secs(if w.1.is_empty() { 120 } else { 900 }),
             };
             if due {
                 w.0 = Some(Instant::now());
-                fetch_weather(self.weather.clone());
+                let (lat, lon) = coords.unwrap_or_default();
+                fetch_weather(self.weather.clone(), key, cfg.weather_city.clone(), lat, lon, cfg.weather_units.clone());
             }
             self.data.weather = w.1.clone();
         }
@@ -1996,7 +1974,8 @@ fn draw_clock(p: &egui::Painter, x: f32, top: f32, ax: egui::Align, ty: Ty, d: &
     let date = format!("{}, {} THÁNG {}, {}", WEEKDAY[now.weekday().num_days_from_monday() as usize], now.day(), now.month(), now.year());
     let r2 = put_shrink(p, Pos2::new(x, cr.bottom() + ty.b * 0.2), a, &date, ty.b, c(230), ty.gap() * 1.5, max_w);
     let r3 = put(p, Pos2::new(x, r2.bottom() + ty.b * 0.3), a, &format!("DCB · {}", d.host), ty.small(), c(170), ty.gap() * 1.5, max_w);
-    let wx = if d.weather.is_empty() { "HÀ NỘI · ĐANG LẤY THỜI TIẾT…" } else { d.weather.as_str() };
+    let wx_ph = crate::weather::placeholder(&d.weather_city);
+    let wx = if d.weather.is_empty() { wx_ph.as_str() } else { d.weather.as_str() };
     let r4 = put_shrink(p, Pos2::new(x, r3.bottom() + ty.b * 0.35), a, wx, ty.small(), white(215), ty.gap() * 1.5, max_w);
     r4.bottom()
 }
@@ -2006,7 +1985,8 @@ fn draw_header_land(p: &egui::Painter, l: f32, rgt: f32, colw: f32, top: f32, ty
     let now = Local::now();
     let date = format!("{}, {} THÁNG {}, {}", WEEKDAY[now.weekday().num_days_from_monday() as usize], now.day(), now.month(), now.year());
     let r1 = put_shrink(p, Pos2::new(l, top), Align2::LEFT_TOP, &date, ty.b, c(230), ty.gap() * 1.5, colw);
-    let wx = if d.weather.is_empty() { "HÀ NỘI · ĐANG LẤY THỜI TIẾT…" } else { d.weather.as_str() };
+    let wx_ph = crate::weather::placeholder(&d.weather_city);
+    let wx = if d.weather.is_empty() { wx_ph.as_str() } else { d.weather.as_str() };
     let r2 = put_shrink(p, Pos2::new(l, r1.bottom() + ty.b * 0.35), Align2::LEFT_TOP, wx, ty.small(), white(215), ty.gap() * 1.5, colw);
     let r3 = put(p, Pos2::new(l, r2.bottom() + ty.b * 0.3), Align2::LEFT_TOP, &format!("DCB · {}", d.host), ty.small(), c(170), ty.gap() * 1.5, colw);
     let hb = r3.bottom();
