@@ -1,0 +1,49 @@
+# Mau cau hinh. File that: <thu muc du lieu>/data/config.toml
+# (mac dinh %USERPROFILE%\AgentBot\data\config.toml, macOS ~/AgentBot/data/config.toml).
+# Thuong KHONG can sua tay: app DCB / lenh `agentbot config set <khoa> <gia tri>` tu ghi.
+# Khong co bi mat trong file nay: phien Zalo, khoa, token nam trong data/secrets (ma hoa).
+
+# Thu muc brain dung chung cho moi agent. Nen dat tren NAS / o mang de cai lai may khong mat.
+brain_dir = 'Z:\AgentBot\brain'
+
+# Chu bot (tu dien khi ghep nick chinh bang ma 6 so) va ten goi
+# owner_uid = "1000000000000000001"
+owner_name = "Nguyễn Văn An"
+
+# Ten bot (doi them: /ten <ten> tren Zalo)
+bot_name = "Trợ Lý"
+
+# Primary va cac agent duoc phep
+primary = "claude-desktop"
+allowed_agents = ["claude-desktop", "antigravity"]
+
+# Model Antigravity cho tung vai tro
+fallback_model = "gemini-4-hydrogen-low"
+researcher_model = "gemini-4-hydrogen-high"
+quick_model = "gemini-4-hydrogen-low"
+
+# Tin group luu bao nhieu ngay (ma hoa, tu xoa)
+group_retention_days = 30
+
+# Bao thuc: nhan moi 60 giay trong 10 phut dau, sau do moi 180 giay, toi da 60 phut
+alarm_fast_secs = 60
+alarm_fast_minutes = 10
+alarm_slow_secs = 180
+alarm_max_minutes = 60
+
+# Reaction tu tha khi nhan tin chu bot ("off" = tat) va hien "dang soan tin"
+ack_react = "ok"
+typing = true
+
+# Giao dien app DCB (Windows): "system" | "light" | "dark"
+ui_theme = "system"
+
+# Nguoi la tag bot nhieu lan trong group: sau so lan nay bot dap bang 1 cau trong rude_replies
+rude_after_tags = 3
+rude_replies = [
+  "Mình đã nói rồi: {bot} chỉ hỗ trợ {owner} thôi nhé.",
+  "Tag thêm cũng không trả lời đâu ạ. Có việc gì bạn nhắn trực tiếp {owner} nhé.",
+]
+
+# Cau tra loi ho tren Facebook khi ban (trong = cau mac dinh)
+busy_template = ""

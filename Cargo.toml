@@ -1,0 +1,68 @@
+[package]
+name = "agentbot"
+version = "0.1.0"
+edition = "2021"
+description = "Trợ Lý Zalo - Multi CLI: trợ lý cá nhân qua Zalo, điều phối các app / CLI agent đã đăng nhập sẵn"
+license = "MIT"
+
+[lib]
+name = "agentbot"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agentbot"
+path = "src/main.rs"
+
+[[bin]]
+name = "DCB"
+path = "src/bin/app.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+cookie_store = "0.21"
+reqwest_cookie_store = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "cookies", "gzip", "brotli", "deflate", "multipart", "blocking"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "time", "fs", "sync"] }
+cpal = "0.18"
+tokio-tungstenite = { version = "0.24", features = ["native-tls"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+uuid = { version = "1", features = ["v4"] }
+md5 = "0.7"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+aes-gcm = "0.10"
+flate2 = "1"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+argon2 = "0.5"
+rpassword = "7"
+rand = "0.8"
+percent-encoding = "2"
+url = "2"
+regex = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["aes256", "compress"] }
+
+# Chi Windows: app HUD (egui + WebView2), API Windows. macOS/Linux build lenh `agentbot` + daemon.
+[target.'cfg(windows)'.dependencies]
+wry = { version = "0.58", default-features = false }
+# go chu / phim vao khung Facebook an qua giao thuc DevTools cua WebView2 (khong lay focus)
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Diagnostics_Debug", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "clipboard", "links"] }
+tray-icon = "0.28"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_SystemInformation", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Media_Audio", "Win32_UI_Input_KeyboardAndMouse"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+codegen-units = 1
