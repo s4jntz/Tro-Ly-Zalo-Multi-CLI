@@ -3693,7 +3693,7 @@ pub fn fullscreen_app_active() -> bool {
         Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST},
         UI::{
             Shell::{SHQueryUserNotificationState, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN},
-            WindowsAndMessaging::{GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId},
+            WindowsAndMessaging::{GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsZoomed},
         },
     };
     // SAFETY: chi doc trang thai cua so, cau truc khoi tao day du
@@ -3716,6 +3716,11 @@ pub fn fullscreen_app_active() -> bool {
         let cls = String::from_utf16_lossy(&cls[..n]);
         if cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" {
             return false; // man hinh nen / thanh tac vu
+        }
+        // cua so phong to (maximize) khong phai game: vien an 8px lam no trum kin man khong co taskbar
+        // -> HUD cho mai khong mo lai (16/12, Firefox phong to o man doc)
+        if IsZoomed(fg) != 0 {
+            return false;
         }
         let mut wr: RECT = std::mem::zeroed();
         if GetWindowRect(fg, &mut wr) == 0 {

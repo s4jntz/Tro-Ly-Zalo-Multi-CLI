@@ -579,6 +579,12 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 
 ## Thay đổi
 
+### v0.0.4 (2026-12-16)
+
+- Sửa lỗi (có từ v0.0.1, Windows): HUD không tự mở lại sau khi khởi động nếu phía trước đang có một cửa sổ **phóng to** (maximize) trên màn hình không có thanh tác vụ. Cửa sổ phóng to từng bị coi là game toàn màn hình; giờ chỉ game / app toàn màn hình thật mới làm HUD chờ.
+- Sửa lỗi (có từ v0.0.1, Windows, nhiều màn hình): bấm mở DCB khi cửa sổ đang ẩn thì HUD hiện ở góc màn hình chính với kích thước của màn khác, không về màn đã dùng lần trước và ghi đè vị trí đã lưu. Giờ HUD mở đúng màn đã lưu (không có thì màn hình chính), phủ kín đúng màn đó.
+- Phiên bản crate: 0.0.4.
+
 ### v0.0.3 (2026-12-16)
 
 - Kiểm bản mới trên GitHub Releases lúc khởi động và mỗi 6 giờ (chỉ đọc trang công khai, không đăng nhập, không gửi dữ liệu người dùng; lỗi mạng / giới hạn lượt gọi thì im lặng).
@@ -621,4 +627,5 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
 - v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
 - v0.0.3 update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
+- v0.0.4 fixes two Windows HUD bugs: a maximized window no longer counts as a fullscreen game (the HUD now reopens after start), and opening DCB from the tray puts the HUD on the monitor it was last on, sized to that monitor.
 - License: MIT (see [LICENSE](LICENSE)).

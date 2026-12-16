@@ -830,6 +830,21 @@ impl App {
         self.save_hud(ctx, true);
     }
 
+    /// Anh bam mo khi cua so dang an ngoai man hinh: dat HUD dung man da luu (khong co / rut roi -> man chinh) roi phu kin;
+    /// anh bam vao thi thanh toan man hinh that. Fullscreen thang tu cho an thi winit lay co man gan diem an nhat
+    /// roi dat len man chinh -> HUD lech man, sai co (16/12, chay cua so that).
+    fn open_hud_from_hidden(&mut self, ctx: &egui::Context, sv: Option<crate::hud::Saved>) {
+        let (mx, my, mw, mh) = match sv {
+            Some(s) => crate::hud::monitor_at(s.x, s.y),
+            None => crate::hud::monitor_at(-999_999, -999_999),
+        };
+        let ppp = ctx.input(|i| i.viewport().native_pixels_per_point.unwrap_or(1.0)).max(0.5);
+        let normal = egui::pos2((mx + mw / 8) as f32 / ppp, (my + mh / 8) as f32 / ppp);
+        let size = egui::vec2((mw * 3 / 4) as f32 / ppp, (mh * 3 / 4) as f32 / ppp);
+        self.place_hud_soft(ctx, (mx, my, mw, mh), normal, size);
+        self.offscreen = false;
+    }
+
     /// Ghi trang thai HUD + diem giua cua so (pixel that) neu khac lan truoc
     fn save_hud(&mut self, ctx: &egui::Context, open: bool) {
         let (rect, ppp) = ctx.input(|i| (i.viewport().outer_rect, i.viewport().native_pixels_per_point.unwrap_or(1.0)));
@@ -1341,8 +1356,11 @@ impl eframe::App for App {
             set_want_visible(true);
             // anh tu mo (khay / shortcut / DCB.exe) trong luc HUD con cho game toan man hinh thoat de tu mo lai:
             // bo cho, mo HUD ngay. Khong thi cua so hien ra o trang thai khong-HUD, khong ve gi -> den xi (16/12 12:34).
-            if self.hud_restore.take().is_some() {
+            if let Some(sv) = self.hud_restore.take() {
                 crate::daemon::log("HUD: anh tự mở trong lúc đang chờ game thoát → mở HUD ngay");
+                if !preview() {
+                    self.open_hud_from_hidden(ctx, Some(sv));
+                }
             }
         }
         if self.hide_frames > 0 {
@@ -1357,7 +1375,12 @@ impl eframe::App for App {
                     self.hud.open = Some(crate::hud::HudPanel::Page(j));
                 }
             }
-            self.set_hud(ctx, true);
+            if self.offscreen {
+                let sv = self.hud_saved;
+                self.open_hud_from_hidden(ctx, sv);
+            } else {
+                self.set_hud(ctx, true);
+            }
         }
         if want_show {
             if self.offscreen {
