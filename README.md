@@ -121,7 +121,7 @@ eval "$($BREW shellenv)"
 
 - Toolchain Rust nên dùng `x86_64-pc-windows-msvc`: cần **Visual Studio Build Tools**, mục “Desktop development with C++”.
   🛑 **NGƯỜI DÙNG LÀM**: cài Build Tools (cần quyền quản trị): `winget install Microsoft.VisualStudio.2022.BuildTools --override "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive"`.
-- Không muốn cài Visual Studio: dùng toolchain `x86_64-pc-windows-gnu` (bước 4 phải chép thêm `WebView2Loader.dll`).
+- Không muốn cài Visual Studio: dùng toolchain `x86_64-pc-windows-gnu`. Toolchain nào cũng phải chép `WebView2Loader.dll` cạnh DCB.exe (bước 4).
 - **WebView2 Runtime**: có sẵn trên Windows 11; Windows 10 cài “Evergreen Runtime” của Microsoft.
 
 **Kiểm tra:** macOS `clang --version` và `brew --version` chạy được. Windows: `where.exe link` có kết quả (msvc).
@@ -210,7 +210,7 @@ $dst = "$env:USERPROFILE\AgentBot"
 New-Item -ItemType Directory -Force $dst | Out-Null
 Copy-Item target\release\agentbot.exe, target\release\DCB.exe $dst
 Copy-Item -Recurse tools $dst
-# chỉ khi dùng toolchain gnu:
+# WebView2Loader.dll cạnh DCB.exe (cần cho khung trình duyệt ẩn; thiếu thì DCB vẫn chạy, chỉ báo lỗi khung trình duyệt):
 Copy-Item (Get-ChildItem target\release\build -Recurse -Filter WebView2Loader.dll | Where-Object FullName -like '*\x64\*' | Select-Object -First 1).FullName $dst
 ```
 
@@ -586,6 +586,8 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Tag bot mà không kèm câu hỏi thì bot chỉ chào, không trừ lượt. Khách chỉ trả lời tin của bot mà không tag thì bot im lặng.
 - Group không có chủ bot, khách đang tắt hoặc không phải khách: giữ hành vi cũ (từ chối như người lạ).
 - Công tắc mới `guest_in_groups` (mặc định bật): app DCB → Cài đặt bot → Hành vi bot → Trong group, hoặc `agentbot config set guest_in_groups on|off`.
+- Sửa lỗi (Windows): chạy DCB.exe ở thư mục không có `WebView2Loader.dll` làm Windows bật hộp lỗi đỏ "System Error … WebView2Loader.dll was not found" và không mở được DCB. Giờ DCB nạp file này lúc chạy (bản sửa `vendor/webview2-com-sys`); thiếu file thì DCB vẫn chạy bình thường, chỉ ghi vào nhật ký là khung trình duyệt không mở được. DCB cũng tắt mọi hộp lỗi hệ thống của Windows (lỗi ghi vào nhật ký thay vì bật lên màn hình).
+- Toolchain msvc cũng phải chép `WebView2Loader.dll` cạnh DCB.exe (bước 4), giống gnu.
 - Phiên bản crate: 0.0.5.
 
 ### v0.0.4 (2026-12-16)
@@ -636,6 +638,6 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
 - v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
 - v0.0.3 update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
-- v0.0.5 (unreleased) lets an allowed guest tag the bot in a group the owner is in; the bot answers in the group through the same web-search-only guest flow (shared daily quota, same blocks and logs). Switch: `guest_in_groups` (on by default).
+- v0.0.5 (unreleased) lets an allowed guest tag the bot in a group the owner is in; the bot answers in the group through the same web-search-only guest flow (shared daily quota, same blocks and logs). Switch: `guest_in_groups` (on by default). It also loads `WebView2Loader.dll` at run time (vendored `webview2-com-sys`), so a missing DLL no longer makes Windows show a "System Error" dialog; copy the DLL next to DCB.exe on every toolchain.
 - v0.0.4 fixes two Windows HUD bugs: a maximized window no longer counts as a fullscreen game (the HUD now reopens after start), and opening DCB from the tray puts the HUD on the monitor it was last on, sized to that monitor.
 - License: MIT (see [LICENSE](LICENSE)).

@@ -317,7 +317,11 @@ impl Browser {
             self.want = true; // co yeu cau thu / facebook: mo khung (an) neu chua mo
         }
         if self.want && self.views.is_empty() && self.err.is_none() {
-            if let Err(e) = self.create(parent) {
+            let dll_ok = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("WebView2Loader.dll").exists())).unwrap_or(false);
+            if !dll_ok {
+                self.err = Some("không mở được khung trình duyệt: thiếu WebView2Loader.dll cạnh DCB.exe (chép file này từ bản cài vào cùng thư mục rồi mở lại DCB)".into());
+                paths::log_line("agentbot.log", &format!("Trình duyệt: {}", self.err.as_deref().unwrap_or("")));
+            } else if let Err(e) = self.create(parent) {
                 self.err = Some(format!("không mở được khung trình duyệt (WebView2): {e}"));
                 paths::log_line("agentbot.log", &format!("Trình duyệt: {}", self.err.as_deref().unwrap_or("")));
             }

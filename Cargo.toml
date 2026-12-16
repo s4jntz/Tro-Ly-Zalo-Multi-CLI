@@ -66,3 +66,7 @@ opt-level = "z"
 lto = true
 strip = true
 codegen-units = 1
+
+# WebView2Loader.dll nap luc chay: thieu DLL khong bat hop loi Windows. Xem vendor/webview2-com-sys/README.md
+[patch.crates-io]
+webview2-com-sys = { path = "vendor/webview2-com-sys" }

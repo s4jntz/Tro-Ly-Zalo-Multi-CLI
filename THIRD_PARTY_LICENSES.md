@@ -56,3 +56,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## webview2-com-sys 0.39.1 (https://github.com/wravery/webview2-rs)
+
+Bản sao trong `vendor/webview2-com-sys` (giấy phép MIT theo Cargo.toml của crate), sửa để nạp `WebView2Loader.dll` lúc chạy; chi tiết trong `vendor/webview2-com-sys/README.md`.
+`vendor/webview2-com-sys/x64/WebView2Loader.dll` là file của Microsoft WebView2 SDK, được phân phối kèm crate gốc.
