@@ -1892,6 +1892,7 @@ fn main() -> Result<()> {
                         "sentry_voice" => cfg.sentry_voice = matches!(value.as_str(), "on" | "true" | "1"),
                         "ezviz_dual" => cfg.ezviz_dual = value.trim().to_string(),
                         "group_swear_guard" => cfg.group_swear_guard = matches!(value.as_str(), "on" | "true" | "1"),
+                        "guest_in_groups" => cfg.guest_in_groups = matches!(value.as_str(), "on" | "true" | "1"),
                         "swear_mode" => {
                             anyhow::ensure!(matches!(value.as_str(), "ai" | "script"), "swear_mode: ai | script");
                             cfg.swear_mode = value.clone();

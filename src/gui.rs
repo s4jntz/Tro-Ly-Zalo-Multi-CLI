@@ -735,6 +735,7 @@ impl App {
         c.alarm_max_minutes = b.alarm_max_minutes.max(1);
         c.group_retention_days = b.group_retention_days.max(1);
         c.group_swear_guard = b.group_swear_guard;
+        c.guest_in_groups = b.guest_in_groups;
         c.rude_after_tags = b.rude_after_tags;
         let rude: Vec<String> = self.rude_text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
         if !rude.is_empty() {
@@ -3150,6 +3151,8 @@ impl App {
                 });
                 ui.label(RichText::new("Câu chửi (mỗi dòng 1 câu, chọn ngẫu nhiên; {bot} = tên bot, {owner} = tên anh)").color(mute_c()).small());
                 ui.add(egui::TextEdit::multiline(&mut self.rude_text).desired_width(f32::INFINITY).desired_rows(4));
+                ui.add_space(4.0);
+                ui.checkbox(&mut b.guest_in_groups, "Khách tra cứu tag bot trong group có anh: bot trả lời ngay trong group (chỉ tìm web, trừ chung lượt/ngày của khách)");
                 ui.add_space(4.0);
                 ui.checkbox(&mut b.group_swear_guard, "Người khác chửi bot trong group: thả reaction giận và trích dẫn nhắc nói năng đàng hoàng");
                 ui.label(RichText::new("Câu đáp khi bị chửi (mỗi dòng 1 câu, mỗi lần chọn NGẪU NHIÊN 1 câu chưa dùng với người đó; dùng hết thì chỉ thả reaction, 30 phút sau làm lại). {bot} {owner} {owner_short}").color(mute_c()).small());

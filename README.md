@@ -579,6 +579,15 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 
 ## Thay đổi
 
+### v0.0.5 (chưa phát hành)
+
+- Khách tra cứu (người chủ bot cho phép hỏi bot để tra thông tin công khai trên mạng) giờ có thể **tag bot trong group** có mặt chủ bot. Bot trả lời ngay trong group, trích dẫn tin và tag người hỏi, giọng lễ phép.
+- Dùng đúng luồng như khi khách nhắn riêng: chỉ tìm web, không đụng công cụ trên máy, chặn câu hỏi về chủ bot / máy / tài khoản, dùng chung số lượt mỗi ngày, ghi `guest.log` và `security.log`. Khách được gửi file thì file tải từ web được gửi vào group.
+- Tag bot mà không kèm câu hỏi thì bot chỉ chào, không trừ lượt. Khách chỉ trả lời tin của bot mà không tag thì bot im lặng.
+- Group không có chủ bot, khách đang tắt hoặc không phải khách: giữ hành vi cũ (từ chối như người lạ).
+- Công tắc mới `guest_in_groups` (mặc định bật): app DCB → Cài đặt bot → Hành vi bot → Trong group, hoặc `agentbot config set guest_in_groups on|off`.
+- Phiên bản crate: 0.0.5.
+
 ### v0.0.4 (2026-12-16)
 
 - Sửa lỗi (có từ v0.0.1, Windows): HUD không tự mở lại sau khi khởi động nếu phía trước đang có một cửa sổ **phóng to** (maximize) trên màn hình không có thanh tác vụ. Cửa sổ phóng to từng bị coi là game toàn màn hình; giờ chỉ game / app toàn màn hình thật mới làm HUD chờ.
@@ -627,5 +636,6 @@ Log: `<thư mục dữ liệu>/data/logs/` (`agentbot.log`, `zalo.log`, `securit
 - Automating a personal Zalo account may break Zalo's terms of service; use a dedicated phone number at your own risk.
 - v0.0.2: weather city / units and voice language are configurable (`weather_city`, `weather_units`, `voice_language`); nothing region-specific is hard-coded. See *Cấu hình theo vùng* and *Thay đổi*.
 - v0.0.3 update check: on start and every 6 h the bot asks GitHub Releases (`GET /repos/<update_repo>/releases/latest`, no login, no user data) and shows a **CÓ BẢN MỚI** badge on the HUD. It never downloads or installs anything; update with `git pull` + rebuild (see *Cập nhật*). `agentbot update check` prints the result.
+- v0.0.5 (unreleased) lets an allowed guest tag the bot in a group the owner is in; the bot answers in the group through the same web-search-only guest flow (shared daily quota, same blocks and logs). Switch: `guest_in_groups` (on by default).
 - v0.0.4 fixes two Windows HUD bugs: a maximized window no longer counts as a fullscreen game (the HUD now reopens after start), and opening DCB from the tray puts the HUD on the monitor it was last on, sized to that monitor.
 - License: MIT (see [LICENSE](LICENSE)).

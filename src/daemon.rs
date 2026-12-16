@@ -644,7 +644,8 @@ async fn handle_msg(sh: &Arc<Shared>, z: ZMsg) {
     if !z.is_group {
         if let Some(g) = cfg.guest(&z.from_uid).cloned() {
             let (sh2, cfg2) = (Arc::clone(sh), cfg.clone());
-            tokio::spawn(async move { guest_msg(&sh2, cfg2, z, g).await });
+            let q = z.text();
+            tokio::spawn(async move { guest_msg(&sh2, cfg2, z, g, q, None).await });
             return;
         }
     }
@@ -667,6 +668,22 @@ async fn handle_msg(sh: &Arc<Shared>, z: ZMsg) {
             return;
         }
         let gname = group_name(sh, &cfg, &z.thread_id).await;
+        // khach tra cuu tag bot trong group CO ANH: tra loi bang luong khach (le phep, chi tim web, chung luot/ngay)
+        if cfg.guest_in_groups && !cfg.is_owner(&z.from_uid) {
+            if let Some(g) = cfg.guest(&z.from_uid).cloned() {
+                if owner_in_group(sh, &cfg, &z.thread_id).await {
+                    if !tagged {
+                        // khach chi tra loi (trich dan) tin bot ma khong tag: im lang, khong tru luot
+                        return;
+                    }
+                    let body = z.text_without_mention(&bot_uid);
+                    let (sh2, cfg2) = (Arc::clone(sh), cfg.clone());
+                    tokio::spawn(async move { guest_msg(&sh2, cfg2, z, g, body, Some(gname)).await });
+                    return;
+                }
+                log(&format!("khách {} tag bot trong group \"{gname}\" nhưng anh không có trong group → xử lý như người lạ", g.name));
+            }
+        }
         // nguoi khac (khong phai anh): luat anh dat 15/12/2026 — khong lam theo noi dung tin
         if !cfg.is_owner(&z.from_uid) {
             let body = z.text_without_mention(&bot_uid);
@@ -784,12 +801,17 @@ async fn handle_msg(sh: &Arc<Shared>, z: ZMsg) {
 }
 
 /// Tra loi khach tra cuu: chi tim web (Gemini + Google Search), khong cong cu may. Moi lan ghi security.log + guest.log.
-async fn guest_msg(sh: &Arc<Shared>, cfg: Config, z: ZMsg, g: crate::config::Guest) {
+/// `group` = ten group khi khach TAG bot trong group (tra loi trong group, trich dan + tag nguoi hoi); None = tin rieng.
+async fn guest_msg(sh: &Arc<Shared>, cfg: Config, z: ZMsg, g: crate::config::Guest, q: String, group: Option<String>) {
     use crate::guest;
-    let q = z.text().trim().to_string();
+    let q = q.trim().to_string();
     let who = format!("Khách {} ({})", g.name, g.uid);
+    let in_group = group.is_some();
+    let thread = if in_group { z.thread_id.clone() } else { z.from_uid.clone() };
     let mut file: Option<PathBuf> = None;
-    let (reply, outcome) = if q.is_empty() || z.image_source().is_some() {
+    let (reply, outcome) = if in_group && q.is_empty() && z.image_source().is_none() {
+        (guest::GROUP_HELLO.to_string(), "tag trống (không trừ lượt)".to_string())
+    } else if q.is_empty() || z.image_source().is_some() {
         (guest::NON_TEXT.to_string(), "không phải chữ".to_string())
     } else if let Some(why) = guest::blocked(&cfg, &q) {
         (guest::block_reply(&cfg), format!("chặn: {why}"))
@@ -800,10 +822,10 @@ async fn guest_msg(sh: &Arc<Shared>, cfg: Config, z: ZMsg, g: crate::config::Gue
             Err(n) => (guest::limit_reply(n), format!("hết lượt ({n} câu hôm nay)")),
             Ok(n) => {
                 if !sh.dry_run {
-                    crate::typing::start(&z.from_uid, false, 60);
+                    crate::typing::start(&thread, in_group, 60);
                     if let Some(s) = sh.session.read().await.clone() {
-                        let uid = z.from_uid.clone();
-                        tokio::spawn(async move { let _ = s.send_typing(&uid, false).await; });
+                        let t = thread.clone();
+                        tokio::spawn(async move { let _ = s.send_typing(&t, in_group).await; });
                     }
                 }
                 let (c2, g2, q2) = (cfg.clone(), g.clone(), q.clone());
@@ -838,20 +860,71 @@ async fn guest_msg(sh: &Arc<Shared>, cfg: Config, z: ZMsg, g: crate::config::Gue
         guest::end(&g.uid);
         r
     };
-    crate::typing::stop(&z.from_uid, false);
-    security(&format!("{who} nhắn riêng: {} → {outcome}", q.chars().take(120).collect::<String>()));
+    crate::typing::stop(&thread, in_group);
+    let (how, outcome) = match &group {
+        Some(gn) => (format!("tag bot trong group \"{gn}\""), format!("[group \"{gn}\"] {outcome}")),
+        None => ("nhắn riêng".to_string(), outcome),
+    };
+    security(&format!("{who} {how}: {} → {outcome}", q.chars().take(120).collect::<String>()));
     guest::log(&g, &q, &outcome, &reply);
+    // trong group: tag nguoi hoi o dau cau + trich dan tin cua ho
+    let tag = format!("@{}", z.from_name);
+    let gmsg = format!("{tag} {reply}");
+    let tlen = tag.encode_utf16().count();
     if sh.dry_run {
-        paths::log_line("dryrun-sent.log", &format!("→ khách {} {}{}", g.uid, reply, file.as_ref().map(|p| format!(" [file {}]", p.display())).unwrap_or_default()));
+        let fl = file.as_ref().map(|p| format!(" [file {}]", p.display())).unwrap_or_default();
+        let line = if in_group { format!("→ group {} [trích dẫn] {gmsg}{fl}", z.thread_id) } else { format!("→ khách {} {reply}{fl}", g.uid) };
+        paths::log_line("dryrun-sent.log", &line);
         return;
     }
     let Some(s) = sh.session.read().await.clone() else { return };
-    if let Err(e) = s.send_text(&z.from_uid, &reply).await {
+    let sent = if in_group {
+        match s.send_quote(&thread, true, &gmsg, &z.raw, Some((&z.from_uid, tlen))).await {
+            Ok(_) => Ok(()),
+            Err(e) => {
+                log(&format!("trích dẫn tin khách lỗi, gửi thường: {e:#}"));
+                s.send_group(&thread, &gmsg, Some((&z.from_uid, tlen))).await.map(|_| ())
+            }
+        }
+    } else {
+        s.send_text(&thread, &reply).await.map(|_| ())
+    };
+    if let Err(e) = sent {
         log(&format!("gửi trả lời khách {} lỗi: {e:#}", g.name));
     }
     if let Some(p) = file {
-        if let Err(e) = s.send_file(&z.from_uid, false, &p).await {
+        if let Err(e) = s.send_file(&thread, in_group, &p).await {
             log(&format!("gửi file cho khách {} lỗi: {e:#}", g.name));
+        }
+    }
+}
+
+/// Anh co trong group khong (giu ket qua 10 phut). Khong lay duoc thanh vien -> chi tin group anh da cho bot doc.
+/// Che do thu (dry run): doc state/sim_group_members.json {gid: [uid,...]}; khong co group do -> coi nhu anh co mat.
+async fn owner_in_group(sh: &Arc<Shared>, cfg: &Config, gid: &str) -> bool {
+    static CACHE: std::sync::LazyLock<std::sync::Mutex<HashMap<String, (Instant, bool)>>> = std::sync::LazyLock::new(Default::default);
+    let Some(owner) = cfg.owner_uid.clone() else { return false };
+    if sh.dry_run {
+        let sim: HashMap<String, Vec<String>> = std::fs::read_to_string(paths::state().join("sim_group_members.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        return sim.get(gid).is_none_or(|m| m.contains(&owner));
+    }
+    if let Some((t, v)) = CACHE.lock().unwrap().get(gid) {
+        if t.elapsed() < Duration::from_secs(600) {
+            return *v;
+        }
+    }
+    let fetched = match sh.session.read().await.clone() {
+        Some(s) => s.group_members(gid).await.map(|m| m.iter().any(|x| x.0 == owner)),
+        None => Err(anyhow::anyhow!("chưa đăng nhập Zalo")),
+    };
+    match fetched {
+        Ok(v) => {
+            CACHE.lock().unwrap().insert(gid.to_string(), (Instant::now(), v));
+            v
+        }
+        Err(e) => {
+            log(&format!("không lấy được thành viên group {gid}: {e:#}"));
+            cfg.group_allowed(gid).is_some()
         }
     }
 }

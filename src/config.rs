@@ -139,6 +139,9 @@ pub struct Config {
     pub update_notify_zalo: bool,
     /// Nguoi khac chui bot trong group (tag bot / tra loi tin bot): tha reaction gian + trich dan nhac an noi dang hoang
     pub group_swear_guard: bool,
+    /// Khach tra cuu dang bat TAG bot trong group co anh: bot tra loi ngay trong group bang luong khach
+    /// (chi tim web, chung luot/ngay, le phep). Tat = khach tag trong group bi xu ly nhu nguoi la.
+    pub guest_in_groups: bool,
     /// Cau dap nguoi la trong group: "ai" (Gemini viet theo dung cau ho noi) | "script" (cau soan san)
     pub swear_mode: String,
     /// Cau nhac; {bot} {owner} {owner_short} (ten goi cua anh, vd An)
@@ -209,6 +212,7 @@ impl Default for Config {
             telegram_owner_name: None,
             ui_theme: "system".into(),
             group_swear_guard: true,
+            guest_in_groups: true,
             swear_mode: "ai".into(),
             swear_reply: "Bạn ăn nói đàng hoàng giùm. Mình là {bot}, trợ lý của anh {owner_short}, chỉ làm việc với anh {owner_short}.".into(),
             swear_replies: default_swear_replies(),

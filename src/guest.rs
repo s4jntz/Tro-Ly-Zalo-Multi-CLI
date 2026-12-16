@@ -29,6 +29,7 @@ pub fn block_reply(cfg: &Config) -> String {
 }
 
 pub const NON_TEXT: &str = "Hiện em chỉ nhận câu hỏi bằng chữ ạ. Anh gõ câu cần tra giúp em nhé.";
+pub const GROUP_HELLO: &str = "Dạ em đây ạ, anh cần em tra cứu gì cứ tag em kèm câu hỏi nhé.";
 pub const BUSY: &str = "Em đang tra câu trước của anh, anh đợi em chút nhé.";
 pub const FAILED: &str = "Xin lỗi anh, em tra cứu đang bị lỗi, anh hỏi lại sau ít phút giúp em nhé.";
 
