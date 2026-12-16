@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Sơ đồ kiến trúc: Zalo và Telegram vào daemon agentbot, qua inbox tới Primary, Primary đọc ghi brain và giao việc cho trợ lý">
+  <title>Kiến trúc Trợ Lý Zalo - Multi CLI</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7fb8e6"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #e6f1ff; }
+      .h { font-size: 17px; font-weight: 700; }
+      .s { font-size: 13.5px; fill: #9fb6cf; }
+      .l { font-size: 12.5px; fill: #7fb8e6; }
+      .box { fill: #101a2b; stroke-width: 1.6; }
+      .ln { stroke: #7fb8e6; stroke-width: 2; fill: none; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="1200" height="620" rx="16" fill="#0a111d"/>
+  <text x="40" y="46" class="h" style="font-size:20px">Kiến trúc</text>
+  <text x="140" y="46" class="s">tin của chủ bot đi từ Zalo tới Primary, trả lời đi ngược lại</text>
+
+  <!-- kenh -->
+  <rect x="40" y="110" width="200" height="72" rx="12" class="box" stroke="#37d6ff"/>
+  <text x="60" y="140" class="h">Zalo</text>
+  <text x="60" y="164" class="s">nick bot · lệnh từ nick chính</text>
+  <rect x="40" y="214" width="200" height="72" rx="12" class="box" stroke="#37d6ff"/>
+  <text x="60" y="244" class="h">Telegram</text>
+  <text x="60" y="268" class="s">kênh dự phòng</text>
+
+  <!-- daemon -->
+  <rect x="300" y="100" width="260" height="200" rx="12" class="box" stroke="#37d6ff"/>
+  <text x="320" y="132" class="h">daemon agentbot</text>
+  <text x="320" y="156" class="s">DCB.exe hoặc agentbot run</text>
+  <text x="320" y="190" class="s">• chỉ nhận lệnh của nick chính</text>
+  <text x="320" y="214" class="s">• ký HMAC từng tin</text>
+  <text x="320" y="238" class="s">• lịch hẹn, báo thức, group</text>
+  <text x="320" y="262" class="s">• gửi trả lời (outbox)</text>
+
+  <path d="M240 146 L298 170" class="ln"/>
+  <path d="M240 250 L298 226" class="ln"/>
+
+  <!-- inbox -->
+  <rect x="610" y="164" width="150" height="72" rx="12" class="box" stroke="#8b6bff"/>
+  <text x="630" y="194" class="h">inbox</text>
+  <text x="630" y="218" class="s">tin đã ký</text>
+  <path d="M560 200 L608 200" class="ln"/>
+
+  <!-- primary -->
+  <rect x="820" y="80" width="340" height="250" rx="14" class="box" stroke="#46e39a"/>
+  <text x="840" y="112" class="h">Primary · agent bạn chọn</text>
+  <rect x="840" y="128" width="300" height="60" rx="10" fill="#0d2a22" stroke="#46e39a" stroke-opacity="0.6"/>
+  <text x="856" y="153" style="font-size:15px;font-weight:600">Claude Desktop · đầy đủ</text>
+  <text x="856" y="175" class="s">chờ tin bằng agentbot wait, làm mọi việc</text>
+  <rect x="840" y="198" width="300" height="60" rx="10" fill="#0d2a22" stroke="#46e39a" stroke-opacity="0.6"/>
+  <text x="856" y="223" style="font-size:15px;font-weight:600">Antigravity (agy) · chỉ đọc</text>
+  <text x="856" y="245" class="s">trả lời, tra cứu, tóm tắt</text>
+  <text x="840" y="292" class="s">Codex và CLI khác: đang phát triển</text>
+  <text x="840" y="314" class="s">mỗi tin chỉ một Primary xử lý</text>
+  <path d="M760 200 L818 200" class="ln"/>
+
+  <!-- tra loi -->
+  <path d="M820 290 L562 290" class="ln"/>
+  <text x="600" y="280" class="l">trả lời: reply · ask · send-image</text>
+
+  <!-- brain -->
+  <rect x="820" y="440" width="340" height="140" rx="14" class="box" stroke="#ffc43c"/>
+  <text x="840" y="472" class="h">brain · Markdown</text>
+  <text x="840" y="496" class="s">nên đặt trên NAS: cài lại máy không mất</text>
+  <text x="840" y="526" class="s">BRAIN · AGENTS · USER · PRIMARY · PERSONA</text>
+  <text x="840" y="550" class="s">memory/ · knowledge/ · jobs/</text>
+  <path d="M1000 330 L1000 438" class="ln"/>
+  <text x="1012" y="390" class="l">đọc / ghi</text>
+
+  <!-- tro ly -->
+  <rect x="440" y="440" width="300" height="110" rx="14" class="box" stroke="#46e39a" stroke-dasharray="6 4"/>
+  <text x="460" y="472" class="h">Trợ lý</text>
+  <text x="460" y="496" class="s">Antigravity: researcher · quick</text>
+  <text x="460" y="520" class="s">trực thay khi Primary đang ngủ</text>
+  <path d="M880 330 L742 452" class="ln"/>
+  <text x="808" y="372" class="l" text-anchor="end">delegate</text>
+  <path d="M740 520 L818 520" class="ln"/>
+
+  <!-- DCB -->
+  <rect x="40" y="440" width="330" height="110" rx="14" class="box" stroke="#ff5a8a"/>
+  <text x="60" y="472" class="h">App DCB · Windows</text>
+  <text x="60" y="496" class="s">HUD, khay hệ thống, cài đặt</text>
+  <text x="60" y="520" class="s">macOS: dùng lệnh agentbot</text>
+  <path d="M340 300 L340 438" class="ln" style="marker-start:url(#a)"/>
+  <text x="352" y="376" class="l">chạy daemon, hiện trạng thái</text>
+</svg>

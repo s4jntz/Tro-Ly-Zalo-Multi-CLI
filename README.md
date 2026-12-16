@@ -1,5 +1,7 @@
 # Trợ Lý Zalo - Multi CLI
 
+![Trợ Lý Zalo - Multi CLI: trợ lý cá nhân qua Zalo, điều phối các app / CLI agent](docs/images/banner.svg)
+
 Trợ lý cá nhân nhận lệnh qua **Zalo** (Telegram dự phòng), chạy trên máy của bạn, viết bằng Rust.
 
 Bot không tự “nghĩ” và không tự đăng nhập AI nào. Nó dùng các **app / CLI agent bạn đã đăng nhập sẵn trên máy**. Mỗi tin của chủ bot được giao cho **Primary**, là agent bạn chọn. Primary tự làm hoặc giao tiếp cho agent khác. Mọi agent đọc chung một **brain** (Markdown) để nhớ việc, nhớ người, nhớ quy tắc.
@@ -8,7 +10,7 @@ Bot không tự “nghĩ” và không tự đăng nhập AI nào. Nó dùng cá
 
 ## Mục lục
 
-1. [Nó làm được gì](#nó-làm-được-gì)
+1. [Nó làm được gì](#nó-làm-được-gì) · [Hình ảnh](#hình-ảnh)
 2. [Agent / CLI được hỗ trợ](#agent--cli-được-hỗ-trợ)
 3. [Kiến trúc](#kiến-trúc)
 4. [Cài đặt từ đầu (cho người và cho AI agent)](#cài-đặt-từ-đầu-cho-người-và-cho-ai-agent)
@@ -29,6 +31,21 @@ Bot không tự “nghĩ” và không tự đăng nhập AI nào. Nó dùng cá
 - Tên và tính cách bot đổi được bất cứ lúc nào.
 - Windows có thêm app **DCB** ở khay hệ thống: HUD, khung Gmail / Facebook / Gemini, webcam canh phòng, camera Ezviz, sao lưu theo lịch, khôi phục sau khi cài lại Windows.
 
+## Hình ảnh
+
+Ảnh chụp app DCB trên Windows, dùng **dữ liệu giả** (chủ bot “Nguyễn Văn An”, máy “DEMO-PC”).
+
+![HUD toàn màn hình: lịch, việc sắp tới, vòng trạng thái Primary và hội thoại giọng nói](docs/images/hud.png)
+
+<p>
+  <img src="docs/images/overview-dark.png" width="49%" alt="Trang Tổng quan (giao diện tối): tình trạng Zalo, nick chính, Telegram, Primary, agent, brain và việc cần làm">
+  <img src="docs/images/settings-agents-dark.png" width="49%" alt="Cài đặt bot, tab Agent và Primary: chọn agent được dùng và agent làm Primary">
+</p>
+<p>
+  <img src="docs/images/settings-zalo-light.png" width="49%" alt="Cài đặt bot, tab Zalo (giao diện sáng): đăng nhập nick bot bằng mã QR và ghép nick chính">
+  <img src="docs/images/settings-persona-light.png" width="49%" alt="Cài đặt bot, tab Tên và tính cách: đặt tên bot và mô tả tính cách">
+</p>
+
 ## Agent / CLI được hỗ trợ
 
 Bạn chọn **một** agent làm Primary; các agent khác (nếu có) làm trợ lý. Bot dùng phiên đăng nhập sẵn của từng app / CLI, không lưu mật khẩu hay token của chúng.
@@ -46,17 +63,7 @@ Muốn thêm CLI khác làm Primary / trợ lý: xem [Phát triển](#phát-tri�
 
 ## Kiến trúc
 
-```
-Zalo / Telegram ──► daemon (DCB / agentbot run) ──► inbox (ký HMAC)
-                                                      │
-          Primary (agent bạn chọn) ◄──────────────────┘
-            • Claude Desktop: phiên chạy `agentbot wait` ở nền, có tin thì thức dậy
-            • Antigravity: daemon gọi `agy` cho từng tin
-              │  đọc brain (BRAIN / AGENTS / USER / PRIMARY.md)
-              ├─► trả lời: `agentbot reply / ask / send-image …`
-              └─► giao việc: `agentbot delegate --agent researcher|quick` → Antigravity
-Primary Claude Desktop đang ngủ ─► Antigravity trực thay, trả lời tạm
-```
+![Sơ đồ kiến trúc: Zalo và Telegram vào daemon agentbot, qua inbox tới Primary (Claude Desktop hoặc Antigravity); Primary trả lời qua outbox, đọc ghi brain và giao việc cho trợ lý; app DCB chạy daemon trên Windows](docs/images/architecture.svg)
 
 ---
 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Trợ Lý Zalo - Multi CLI">
+  <title>Trợ Lý Zalo - Multi CLI</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05080f"/>
+      <stop offset="1" stop-color="#0b1626"/>
+    </linearGradient>
+    <linearGradient id="rgb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#37d6ff"/>
+      <stop offset="0.5" stop-color="#8b6bff"/>
+      <stop offset="1" stop-color="#ff5a8a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#37d6ff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#37d6ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hex" width="28" height="48.5" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)">
+      <path d="M14 0 L28 8.1 L28 24.2 L14 32.3 L0 24.2 L0 8.1 Z M14 32.3 L14 48.5" fill="none" stroke="#37d6ff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#hex)"/>
+
+  <!-- vong HUD -->
+  <g transform="translate(1060 160)" fill="none">
+    <circle r="150" fill="url(#glow)"/>
+    <circle r="128" stroke="#37d6ff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="180 40 60 40"/>
+    <circle r="108" stroke="#37d6ff" stroke-opacity="0.6" stroke-width="3" stroke-dasharray="90 24"/>
+    <circle r="86" stroke="url(#rgb)" stroke-width="5"/>
+    <circle r="74" stroke="#ff5a5a" stroke-opacity="0.55" stroke-width="10" stroke-dasharray="2 5"/>
+    <circle r="60" fill="#071422" stroke="#37d6ff" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M-150 0 H-136 M136 0 H150 M0 -150 V-136 M0 136 V150" stroke="#37d6ff" stroke-opacity="0.6" stroke-width="2"/>
+    <text y="-10" text-anchor="middle" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#ffc43c">SẴN SÀNG</text>
+    <text y="26" text-anchor="middle" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e6f1ff">CLI</text>
+  </g>
+
+  <!-- goc HUD -->
+  <path d="M24 56 V24 H56 M1224 24 H1256 V56 M24 264 V296 H56 M1224 296 H1256 V264" fill="none" stroke="#37d6ff" stroke-opacity="0.6" stroke-width="2"/>
+
+  <text x="64" y="74" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="15" letter-spacing="5" fill="#37d6ff">T . R . Ợ . L . Ý   ·   Z A L O</text>
+  <text x="62" y="150" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="62" font-weight="700" fill="#e6f1ff">Trợ Lý Zalo<tspan fill="url(#rgb)"> - Multi CLI</tspan></text>
+  <rect x="64" y="172" width="560" height="4" rx="2" fill="url(#rgb)"/>
+  <text x="64" y="214" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="21" fill="#b8cbe0">Trợ lý cá nhân nhận lệnh qua Zalo, chạy trên máy của bạn.</text>
+  <text x="64" y="244" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="21" fill="#b8cbe0">Điều phối các app / CLI agent đã đăng nhập sẵn · brain Markdown chung.</text>
+  <text x="64" y="282" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="14" letter-spacing="2" fill="#6f8aa8">RUST · WINDOWS · macOS (thử nghiệm) · MIT</text>
+</svg>
