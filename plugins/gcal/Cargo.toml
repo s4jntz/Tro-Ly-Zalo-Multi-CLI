@@ -1,0 +1,15 @@
+[package]
+name = "dcb-gcal"
+version = "1.0.0"
+edition = "2021"
+description = "Plugin DCB (t113 P1): đọc Google Calendar (gcalendar.exe của Antigravity, chỉ đọc) cho HUD"
+
+[lib]
+name = "gcal"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dcb-plugin-sdk = { path = "../../plugin-sdk" }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

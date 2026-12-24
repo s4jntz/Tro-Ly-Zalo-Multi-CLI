@@ -1,0 +1,87 @@
+# Mau cau hinh. File that: <thu muc du lieu>/data/config.toml
+# (mac dinh %USERPROFILE%\AgentBot\data\config.toml).
+# Thuong KHONG can sua tay: HUD cua DCB / lenh `agentbot config set <khoa> <gia tri>` tu ghi.
+# Khong co bi mat trong file nay: phien Zalo, khoa, token nam trong data/secrets (ma hoa).
+
+# Thu muc brain dung chung cho moi agent. Mac dinh <thu muc du lieu>\brain.
+# Nen dat tren NAS / o mang de cai lai may khong mat, vd:
+# brain_dir = 'Z:\TroLy\brain'
+
+# Chu bot (tu dien khi ghep nick chinh bang ma 6 so) va ten goi
+# owner_uid = "1000000000000000001"
+owner_name = "Nguyễn Văn An"
+
+# Ten bot (doi them: /ten <ten> tren Zalo)
+bot_name = "Trợ Lý"
+
+# Primary: agent nhan moi tin cua chu bot va phan viec.
+#   "claude-desktop" = phien Claude Desktop (lam duoc moi viec: ghi file, tai, chay lenh, giao viec)
+#   "antigravity"    = chi dung Antigravity (agy), KHONG can Claude. Daemon goi agy cho moi tin.
+# Chi co Antigravity: dat primary = "antigravity" va allowed_agents = ["antigravity"].
+primary = "claude-desktop"
+allowed_agents = ["claude-desktop", "antigravity"]
+
+# Model Antigravity cho tung vai tro
+fallback_model = "gemini-4-hydrogen-low"
+researcher_model = "gemini-4-hydrogen-high"
+quick_model = "gemini-4-hydrogen-low"
+
+# Tin group luu bao nhieu ngay (ma hoa, tu xoa)
+group_retention_days = 30
+
+# Bao thuc: nhan moi 60 giay trong 10 phut dau, sau do moi 180 giay, toi da 60 phut
+alarm_fast_secs = 60
+alarm_fast_minutes = 10
+alarm_slow_secs = 180
+alarm_max_minutes = 60
+
+# Reaction tu tha khi nhan tin chu bot ("off" = tat) va hien "dang soan tin"
+ack_react = "ok"
+typing = true
+
+# Tu chuyen cho chu bot tin nguoi khac nhan rieng cho bot (/baotin on|off tren Zalo)
+forward_dms = true
+
+# Gio lam moi ngu canh Primary moi dem (HH:MM); tat: agentbot renew gio tat
+primary_renew_at = "03:00"
+
+# HUD: kieu mat khi FOCUS MODE "sharingan" (Do) | "goc" (Vang) | "tat"; mat nho tren desktop
+hud_eye_style = "sharingan"
+hud_eye_overlay = false
+
+# Thoi tiet tren HUD (Open-Meteo, mien phi). Trong = HUD ghi "chua chon thanh pho", khong goi mang.
+# Dat bang lenh (tu tim toa do): agentbot config set weather_city "Hue"
+# hoac tren HUD: Cai dat bot -> Hanh vi bot -> Thoi tiet tren HUD.
+weather_city = ""
+# weather_lat = 16.4637
+# weather_lon = 107.5909
+# "metric" (°C, km/h) | "imperial" (°F, mph)
+weather_units = "metric"
+
+# Ngon ngu giong noi Gemini (Live + doc tin thoai), ma BCP-47: "vi-VN", "en-US", ...
+voice_language = "vi-VN"
+
+# Kiem ban moi tren GitHub Releases luc khoi dong + moi 6 gio (khong dang nhap, khong gui du lieu cua ban).
+# Co ban moi: bot nhan Zalo cho chu bot 1 lan; xem them `agentbot update check`. Bot KHONG tu tai, KHONG tu cai (xem README, muc "Cap nhat").
+update_check = true
+update_repo = "s4jntz/Tro-Ly-Zalo-Multi-CLI"
+# Nhan Zalo cho chu bot 1 lan cho moi ban moi
+update_notify_zalo = true
+
+# Nguoi la tag bot nhieu lan trong group: sau so lan nay bot dap bang 1 cau trong rude_replies
+rude_after_tags = 3
+rude_replies = [
+  "Mình đã nói rồi: {bot} chỉ hỗ trợ {owner} thôi nhé.",
+  "Tag thêm cũng không trả lời đâu ạ. Có việc gì bạn nhắn trực tiếp {owner} nhé.",
+]
+
+# Cau tra loi ho tren Facebook khi ban (trong = cau mac dinh)
+busy_template = ""
+
+# Cau thoai thac cua bot trong group co nhac ten nguoi nay thi bot gui them 1 tin tag that nguoi do
+# ("Kieu,  anh @<ten> nhi"). Trong = tat.
+deflect_tag_name = ""
+# Chữ thêm sau dòng "TRỢ LÝ RIÊNG CỦA …" trên HUD; trống = không thêm
+hud_tagline = ""
+# Thư mục mã nguồn khi tự build (hiệu ứng DEV trên HUD, DLL tự build được tin); trống = <thư mục app>\code
+dev_src_dir = ""

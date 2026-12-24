@@ -1,0 +1,18 @@
+[package]
+name = "dcb-imagejob"
+version = "1.0.0"
+edition = "2021"
+description = "Plugin DCB (t113 P1): chấm ảnh (Antigravity) và vòng tự sửa ảnh tối đa 3 lượt (Gemini → chấm → sửa tiếp)"
+
+[lib]
+name = "imagejob"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dcb-plugin-sdk = { path = "../../plugin-sdk" }
+agentbot = { path = "../.." }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time", "process", "macros"] }

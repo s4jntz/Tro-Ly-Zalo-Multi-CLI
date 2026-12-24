@@ -1,0 +1,29 @@
+# build
+/target/
+**/*.rs.bk
+*.pdb
+
+# du lieu chay that (khong bao gio dua len repo)
+/data/
+/brain/
+/files/
+/agents/
+/backup/
+/test-home/
+*.dcb
+*.key
+*.token
+session.bin
+config.toml
+!config.example.toml
+
+# moi truong Python cua cong cu
+/tools/**/venv/
+__pycache__/
+
+# ban sao / file tam
+*.bak*
+*.orig
+*.tmp*
+.DS_Store
+Thumbs.db

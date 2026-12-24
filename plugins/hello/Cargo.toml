@@ -1,0 +1,17 @@
+[package]
+name = "dcb-hello"
+version = "0.1.0"
+edition = "2021"
+description = "Plugin mẫu cho DCB (t113 P0): kiểm bộ nạp, quyền, panic, thời gian"
+
+[lib]
+name = "hello"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[features]
+# CHỈ bản build thử: lệnh `thu-sap` cố ý ghi vào địa chỉ 0 để kiểm watchdog (không bao giờ cài bản này)
+thu-sap = []
+
+[dependencies]
+dcb-plugin-sdk = { path = "../../plugin-sdk" }

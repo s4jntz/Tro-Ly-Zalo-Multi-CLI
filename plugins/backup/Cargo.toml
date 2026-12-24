@@ -1,0 +1,23 @@
+[package]
+name = "dcb-backup"
+version = "1.0.0"
+edition = "2021"
+description = "Plugin DCB (t113 P2): chạy sao lưu (nén zip / 7z AES-256, giữ N bản) và đẩy lên Google Drive qua Antigravity"
+
+[lib]
+name = "backup"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dcb-plugin-sdk = { path = "../../plugin-sdk" }
+agentbot = { path = "../.." }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["aes256", "compress"] }
+
+[dev-dependencies]
+rand = "0.8"

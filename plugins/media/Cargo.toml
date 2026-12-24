@@ -1,0 +1,20 @@
+[package]
+name = "dcb-media"
+version = "1.0.0"
+edition = "2021"
+description = "Plugin DCB (t113 P1): xem video thật (cắt khung, contact sheet), chuẩn bị tệp cho Gemini, dọn khung cũ"
+
+[lib]
+name = "media"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dcb-plugin-sdk = { path = "../../plugin-sdk" }
+agentbot = { path = "../.." }
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "blocking"] }
+url = "2"

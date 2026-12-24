@@ -1,0 +1,9 @@
+Nguồn công cụ media cho plugin `media` (không có sẵn trong repo; tự tải về <thư mục app>\tools\media):
+- ffmpeg.exe, ffprobe.exe, ffplay.exe: github.com/BtbN/FFmpeg-Builds, release CỐ ĐỊNH "autobuild-2026-12-23-12-40",
+  file ffmpeg-n9.1-56-ge31618adba-win64-gpl-9.1.zip
+  sha256 add4d9fbd87a03df124c1f91527dca35ea04281ec198a60bae65638927c09a11 (khớp checksums.sha256 của release đó)
+  Không dùng release "latest": file trong đó đổi mỗi ngày, mã SHA ghi ở đây sẽ không còn khớp.
+  BtbN có thể xoá bản autobuild cũ: nếu release trên không còn, chọn 1 bản autobuild-<ngày> mới, kiểm SHA theo
+  checksums.sha256 của chính release đó rồi sửa 3 dòng này.
+- yt-dlp.exe: github.com/yt-dlp/yt-dlp release 2026.12.12, sha256 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6 (khớp SHA2-256SUMS)
+Cập nhật yt-dlp: tải lại bản mới từ đúng repo trên + kiểm SHA2-256SUMS.
